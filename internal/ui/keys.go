@@ -72,6 +72,11 @@ func (m *Model) run(key string) tea.Cmd {
 		m.openLanguages()
 	case "y":
 		return m.copySelection()
+	case "c":
+		m.tree.changed = !m.tree.changed
+		m.tree.free = false
+		m.rebuildTree()
+		return m.selectionChanged()
 	case "l":
 		return m.toggleMode()
 	default:

@@ -15,8 +15,13 @@ type tree struct {
 	free    bool
 	filter  string
 	editing bool
+	changed bool
 	shown   int
 	total   int
+}
+
+func (t *tree) narrowed() bool {
+	return t.filter != "" || t.changed
 }
 
 type row struct {
@@ -35,21 +40,22 @@ func (m *Model) rebuildTree() {
 	query := strings.ToLower(t.filter)
 	for _, repo := range m.byActivity() {
 		t.total += 1 + len(repo.Worktrees)
-		repoAt, repoOK := m.match(query, repo.Path, repo.Name)
+		repoAt, repoMatch := m.match(query, repo.Path, repo.Name)
 		var wts []row
 		for _, wt := range repo.Worktrees {
 			at, ok := m.match(query, wt.Path, wt.Name)
-			if ok || repoOK {
+			if (ok || repoMatch) && m.keeps(wt.Path) {
 				wts = append(wts, row{path: wt.Path, name: wt.Name, worktree: true, match: at})
 			}
 		}
-		if !repoOK && len(wts) == 0 {
+		repoShown := repoMatch && m.keeps(repo.Path)
+		if !repoShown && len(wts) == 0 {
 			continue
 		}
 		if len(wts) > 0 {
 			wts[len(wts)-1].last = true
 		}
-		t.rows = append(t.rows, row{path: repo.Path, name: repo.Name, match: repoAt, context: !repoOK})
+		t.rows = append(t.rows, row{path: repo.Path, name: repo.Name, match: repoAt, context: !repoShown})
 		t.rows = append(t.rows, wts...)
 	}
 	for _, r := range t.rows {
@@ -58,6 +64,11 @@ func (m *Model) rebuildTree() {
 		}
 	}
 	t.cursor = m.rowOf(m.sel)
+}
+
+// keeps says whether a repo passes the "only with changes" view.
+func (m *Model) keeps(path string) bool {
+	return !m.tree.changed || len(m.summaries[path].Status.Changes) > 0
 }
 
 // byActivity orders repos by their latest activity, counting their worktrees,

@@ -15,7 +15,7 @@ func (m *Model) reposPanel(l layout) []string {
 	ln.add(style{fg: amber, bold: true}, "/")
 	ln.add(plain, " ")
 	var count []seg
-	if m.tree.filter != "" {
+	if m.tree.narrowed() {
 		count = []seg{{muted, fmt.Sprintf(m.t.FilterCount, m.tree.shown, m.tree.total) + " "}}
 	}
 	if m.tree.filter == "" && !m.tree.editing {
@@ -39,7 +39,11 @@ func (m *Model) reposPanel(l layout) []string {
 	for _, lg := range l.legend {
 		body = append(body, padded(iw, lg))
 	}
-	return frame(m.t.ReposTitle, m.focus == panelRepos, l.left, l.body, body)
+	title := m.t.ReposTitle
+	if m.tree.changed {
+		title += " · " + m.t.OnlyChanged
+	}
+	return frame(title, m.focus == panelRepos, l.left, l.body, body)
 }
 
 func (m *Model) repoRow(r row, selected bool, iw int) string {

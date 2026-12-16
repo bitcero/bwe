@@ -113,6 +113,8 @@ type Text struct {
 	CmdGoDiff          string
 	CmdOpen            string
 	CmdToggle          string
+	CmdOnlyChanged     string
+	OnlyChanged        string
 	CmdNextHunk        string
 	CmdPrevHunk        string
 	CmdHalfDown        string
@@ -241,6 +243,8 @@ var english = Text{
 	CmdGoDiff:          "Go to Diff",
 	CmdOpen:            "Open the selection",
 	CmdToggle:          "Switch between local changes and the commit",
+	CmdOnlyChanged:     "Show only repos with changes, or all",
+	OnlyChanged:        "with changes",
 	CmdNextHunk:        "Next hunk",
 	CmdPrevHunk:        "Previous hunk",
 	CmdHalfDown:        "Half a page down in the diff",
@@ -368,6 +372,8 @@ var spanish = Text{
 	CmdGoDiff:          "Ir a Diff",
 	CmdOpen:            "Abrir la selección",
 	CmdToggle:          "Alternar entre cambios locales y el commit",
+	CmdOnlyChanged:     "Mostrar solo los repos con cambios, o todos",
+	OnlyChanged:        "con cambios",
 	CmdNextHunk:        "Bloque siguiente",
 	CmdPrevHunk:        "Bloque anterior",
 	CmdHalfDown:        "Bajar media página en el diff",
