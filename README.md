@@ -91,9 +91,15 @@ drag while holding `shift`.
 
 `e` opens the selected repo, or the selected file at its first changed line, in a
 supported editor: Neovim or Zed. When both are installed, bwe asks which one to
-use the first time and keeps that choice until it closes.
+use the first time and remembers the choice. `E` asks again.
 
 ## Language
 
 The interface is in English or Spanish. bwe follows the system language
-(`LC_ALL`, `LC_MESSAGES`, then `LANG`), and `L` changes it while it runs.
+(`LC_ALL`, `LC_MESSAGES`, then `LANG`), and `L` changes it.
+
+## Preferences
+
+bwe remembers between sessions the language, the editor, the order of the repos
+and the view of repos with changes. They live in `~/.config/bwe/config.json` (or
+under `$XDG_CONFIG_HOME`). A saved language wins over the system language.
