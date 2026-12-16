@@ -3,6 +3,7 @@ package config
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -39,7 +40,7 @@ func Load() (Config, error) {
 	}
 	var c Config
 	if err := json.Unmarshal(data, &c); err != nil {
-		return Config{}, err
+		return Config{}, fmt.Errorf("%s: %w", p, err)
 	}
 	return c, nil
 }
@@ -51,6 +52,13 @@ func (c Config) Save() error {
 	if err != nil {
 		return err
 	}
+	if err := c.write(p); err != nil {
+		return fmt.Errorf("%s: %w", p, err)
+	}
+	return nil
+}
+
+func (c Config) write(p string) error {
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		return err
 	}
