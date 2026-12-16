@@ -28,6 +28,10 @@ Without a folder, bwe uses the folder where it runs. It finds repos up to three
 levels deep, skipping hidden folders and `node_modules`, and lists each repo with
 its worktrees under it, including worktrees that live outside the folder.
 
+Repos and worktrees are sorted by their latest activity: the last commit or the
+last edit to a changed file, whichever is newer. A repo counts the activity of
+its worktrees. `s` switches to sorting by name.
+
 The screen has four panels:
 
 1. **Repos**: repos and worktrees, with their state.
@@ -60,6 +64,7 @@ The selected repo and the open diff refresh every 2 seconds, and the rest every
 | `n` `N` | next and previous match of the search |
 | `esc` | clear the filter or the search |
 | `c` | show only the repos with changes, or all of them |
+| `s` | sort the repos by activity or by name |
 | `j` `k` `↑` `↓` | move or scroll |
 | `g` `G` | first and last |
 | `tab` `shift+tab` `→` `←` | next and previous panel |
