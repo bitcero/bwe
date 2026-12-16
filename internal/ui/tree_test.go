@@ -40,6 +40,25 @@ func TestTreeOrdersReposAndWorktreesByActivity(t *testing.T) {
 	}
 }
 
+func TestTreeSortsByNameWhenAsked(t *testing.T) {
+	m := &Model{
+		repos: []git.Repo{
+			{Path: "/a", Name: "a"},
+			{Path: "/b", Name: "b", Worktrees: []git.Worktree{{Path: "/b-new", Name: "new"}, {Path: "/b-old", Name: "old"}}},
+		},
+		summaries: map[string]git.Summary{
+			"/b":     {Activity: time.Now()},
+			"/b-old": {Activity: time.Now()},
+		},
+	}
+	m.tree.byName = true
+	m.rebuildTree()
+
+	if got := treePaths(m); !slices.Equal(got, []string{"/a", "/b", "/b-new", "/b-old"}) {
+		t.Fatalf("rows %v", got)
+	}
+}
+
 func TestTreeShowsOnlyReposWithChanges(t *testing.T) {
 	changed := git.Summary{Status: git.Status{Changes: []git.Change{{Path: "x", Unstaged: 'M'}}}}
 	m := &Model{
