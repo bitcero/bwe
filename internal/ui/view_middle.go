@@ -139,15 +139,16 @@ func (m *Model) chipLabels() (string, string) {
 }
 
 func (m *Model) groupLabel(g group) seg {
+	text, bg := m.t.Untracked, fgMuted
 	switch g {
 	case groupStaged:
-		return seg{fg(green), m.t.Staged}
+		text, bg = m.t.Staged, green
 	case groupUnstaged:
-		return seg{fg(amber), m.t.Unstaged}
+		text, bg = m.t.Unstaged, amber
 	case groupConflict:
-		return seg{fg(red), m.t.Conflicted}
+		text, bg = m.t.Conflicted, red
 	}
-	return seg{muted, m.t.Untracked}
+	return seg{style{fg: bgApp, bg: bg, bold: true}, " " + text + " "}
 }
 
 func codeColor(c byte) color {
