@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/bitcero/bwe/internal/diff"
+	"github.com/bitcero/bwe/internal/gh"
 	"github.com/bitcero/bwe/internal/git"
 	"github.com/bitcero/bwe/internal/syntax"
 
@@ -196,6 +197,18 @@ func loadDiff(gen int, t diffTarget, prev []byte) tea.Cmd {
 		lang, spans := syntax.Highlight(t.file, &f)
 		msg.data = diffData{raw: raw, lang: lang, file: f, spans: spans}
 		return msg
+	}
+}
+
+type pullRequestMsg struct {
+	err error
+}
+
+func openPullRequest(bin, path string) tea.Cmd {
+	return func() tea.Msg {
+		ctx, cancel := context.WithTimeout(context.Background(), readTimeout)
+		defer cancel()
+		return pullRequestMsg{err: gh.OpenPR(ctx, bin, path)}
 	}
 }
 

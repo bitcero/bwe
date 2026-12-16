@@ -5,6 +5,7 @@ import (
 
 	"github.com/bitcero/bwe/internal/diff"
 	"github.com/bitcero/bwe/internal/editor"
+	"github.com/bitcero/bwe/internal/gh"
 	"github.com/bitcero/bwe/internal/git"
 	"github.com/bitcero/bwe/internal/i18n"
 	"github.com/bitcero/bwe/internal/lru"
@@ -59,6 +60,7 @@ type Model struct {
 
 	editors []editor.Editor
 	editor  int
+	gh      string
 	picker  *picker
 	palette *palette
 	notice  notice
@@ -162,6 +164,7 @@ func New(root string, t *i18n.Text) Model {
 		summaries:   map[string]git.Summary{},
 		failures:    map[string]error{},
 		editors:     editor.Installed(),
+		gh:          gh.Find(),
 		editor:      -1,
 		commitFiles: lru.New[commitKey, []git.FileStat](cacheEntries),
 		commitDiffs: lru.New[diffTarget, diffData](cacheEntries),

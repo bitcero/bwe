@@ -72,6 +72,8 @@ func (m *Model) run(key string) tea.Cmd {
 		m.openLanguages()
 	case "y":
 		return m.copySelection()
+	case "p":
+		return m.pullRequest()
 	case "c":
 		m.tree.changed = !m.tree.changed
 		m.tree.free = false
@@ -326,6 +328,18 @@ func (m *Model) copySelection() tea.Cmd {
 	}
 	m.say(fmt.Sprintf(m.t.Copied, text), false)
 	return tea.SetClipboard(text)
+}
+
+func (m *Model) pullRequest() tea.Cmd {
+	switch {
+	case m.sel == "":
+		return nil
+	case m.gh == "":
+		m.say(m.t.NeedGh, true)
+		return nil
+	}
+	m.say(fmt.Sprintf(m.t.OpeningPR, m.repoName(m.sel)), false)
+	return openPullRequest(m.gh, m.sel)
 }
 
 func (m *Model) startFetch() tea.Cmd {

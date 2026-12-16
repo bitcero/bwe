@@ -115,6 +115,9 @@ type Text struct {
 	CmdToggle          string
 	CmdOnlyChanged     string
 	OnlyChanged        string
+	CmdPR              string
+	NeedGh             string
+	OpeningPR          string
 	CmdNextHunk        string
 	CmdPrevHunk        string
 	CmdHalfDown        string
@@ -245,6 +248,9 @@ var english = Text{
 	CmdToggle:          "Switch between local changes and the commit",
 	CmdOnlyChanged:     "Show only repos with changes, or all",
 	OnlyChanged:        "with changes",
+	CmdPR:              "Open the pull request of the branch in the browser",
+	NeedGh:             "Install gh to open pull requests",
+	OpeningPR:          "Opening the pull request of %s…",
 	CmdNextHunk:        "Next hunk",
 	CmdPrevHunk:        "Previous hunk",
 	CmdHalfDown:        "Half a page down in the diff",
@@ -374,6 +380,9 @@ var spanish = Text{
 	CmdToggle:          "Alternar entre cambios locales y el commit",
 	CmdOnlyChanged:     "Mostrar solo los repos con cambios, o todos",
 	OnlyChanged:        "con cambios",
+	CmdPR:              "Abrir en el navegador el pull request de la rama",
+	NeedGh:             "Instala gh para abrir pull requests",
+	OpeningPR:          "Abriendo el pull request de %s…",
 	CmdNextHunk:        "Bloque siguiente",
 	CmdPrevHunk:        "Bloque anterior",
 	CmdHalfDown:        "Bajar media página en el diff",

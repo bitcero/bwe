@@ -50,6 +50,7 @@ func (m *Model) commands() []command {
 		{key: "E", name: t.CmdPickEditor},
 		{key: "y", name: t.CmdCopy},
 		{key: "L", name: t.CmdLanguage},
+		{key: "p", name: t.CmdPR},
 		{key: "f", name: t.CmdFetch},
 		{key: "r", name: t.CmdRefresh},
 		{key: "q", name: t.CmdQuit},

@@ -89,6 +89,10 @@ func (m *Model) update(msg tea.Msg) tea.Cmd {
 			m.say(fmt.Sprintf(m.t.FetchDone, m.repoName(msg.path)), false)
 		}
 		return m.refresh(true)
+	case pullRequestMsg:
+		if msg.err != nil {
+			m.say(msg.err.Error(), true)
+		}
 	case editorMsg:
 		if msg.err != nil {
 			m.say(msg.err.Error(), true)
