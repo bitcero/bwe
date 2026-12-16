@@ -79,53 +79,48 @@ func splitSpans(spans []syntax.Span, room int) [][]syntax.Span {
 	for _, s := range spans {
 		text.WriteString(s.Text)
 	}
-	cuts := append(breaks(text.String(), room), text.Len())
+	ranges := rowRanges(text.String(), room)
 
-	rows := make([][]syntax.Span, 0, len(cuts))
-	var cur []syntax.Span
-	pos, next := 0, 0
-	for _, s := range spans {
-		t := s.Text
-		for t != "" {
-			end := cuts[next]
-			if pos+len(t) <= end {
-				cur = append(cur, syntax.Span{Text: t, Class: s.Class})
-				pos += len(t)
-				t = ""
-			} else {
-				cur = append(cur, syntax.Span{Text: t[:end-pos], Class: s.Class})
-				t = t[end-pos:]
-				pos = end
+	rows := make([][]syntax.Span, len(ranges))
+	for i, r := range ranges {
+		pos := 0
+		for _, s := range spans {
+			from, to := max(r[0], pos), min(r[1], pos+len(s.Text))
+			if from < to {
+				rows[i] = append(rows[i], syntax.Span{Text: s.Text[from-pos : to-pos], Class: s.Class})
 			}
-			if pos == end && next < len(cuts)-1 {
-				rows, cur = append(rows, cur), nil
-				next++
-			}
+			pos += len(s.Text)
 		}
 	}
-	return append(rows, cur)
+	return rows
 }
 
-// breaks returns the byte offsets where each continuation row starts,
-// preferring the position after the last space that fits.
-func breaks(text string, room int) []int {
-	var cuts []int
+// rowRanges splits text into byte ranges that fit in room cells. A row breaks
+// after the last space that fits; a space that falls exactly on the break is
+// dropped instead of starting the next row.
+func rowRanges(text string, room int) [][2]int {
+	var rows [][2]int
 	start, used, space := 0, 0, -1
 	for i, r := range text {
 		w := width(string(r))
 		if used+w > room && i > start {
-			cut := i
-			if space > start {
-				cut = space
+			if r == ' ' {
+				rows = append(rows, [2]int{start, i})
+				start, used, space = i+1, 0, -1
+				continue
 			}
-			cuts = append(cuts, cut)
-			start, space = cut, -1
-			used = width(text[cut:i])
+			end := i
+			if space > start {
+				end = space
+			}
+			rows = append(rows, [2]int{start, end})
+			start, space = end, -1
+			used = width(text[end:i])
 		}
 		used += w
 		if r == ' ' {
 			space = i + 1
 		}
 	}
-	return cuts
+	return append(rows, [2]int{start, len(text)})
 }
