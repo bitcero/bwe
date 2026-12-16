@@ -31,17 +31,26 @@ func wrapLine(text string, spans []syntax.Span) wrapped {
 	return wrapDiff(&data, testWidth)
 }
 
-func TestWrapBreaksAtSpacesAndKeepsAllText(t *testing.T) {
-	text := "the quick brown fox jumps over the lazy dog again and again"
+func TestWrapBreaksAtSpaces(t *testing.T) {
+	text := "the quick brown fox jumped over the lazy dog again"
 	w := wrapLine(text, nil)
 
 	got := rowsText(w.rows)
-	want := []string{"the quick brown fox jumps ", "over the lazy dog again and ", "again"}
+	want := []string{"the quick brown fox jumped ", "over the lazy dog again"}
 	if strings.Join(got, "|") != strings.Join(want, "|") {
 		t.Fatalf("rows %q", got)
 	}
-	if !w.rows[0].first || w.rows[1].first || w.rows[2].first {
+	if !w.rows[0].first || w.rows[1].first {
 		t.Fatal("only the first row carries the line number")
+	}
+}
+
+func TestWrapFillsTheRowWhenTheBreakFallsOnASpace(t *testing.T) {
+	text := "the quick brown fox jumps over the lazy dog"
+	got := rowsText(wrapLine(text, nil).rows)
+	want := []string{"the quick brown fox jumps over", "the lazy dog"}
+	if strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Fatalf("rows %q", got)
 	}
 }
 
