@@ -38,3 +38,24 @@ func TestTreeOrdersReposAndWorktreesByActivity(t *testing.T) {
 		t.Fatalf("rows %v, want %v", got, want)
 	}
 }
+
+func TestTreeShowsOnlyReposWithChanges(t *testing.T) {
+	changed := git.Summary{Status: git.Status{Changes: []git.Change{{Path: "x", Unstaged: 'M'}}}}
+	m := &Model{
+		repos: []git.Repo{
+			{Path: "/a", Name: "a"},
+			{Path: "/b", Name: "b", Worktrees: []git.Worktree{{Path: "/b-wt", Name: "wt"}, {Path: "/b-clean", Name: "clean"}}},
+			{Path: "/c", Name: "c"},
+		},
+		summaries: map[string]git.Summary{"/b-wt": changed, "/c": changed},
+	}
+	m.tree.changed = true
+	m.rebuildTree()
+
+	if got := treePaths(m); !slices.Equal(got, []string{"/b", "/b-wt", "/c"}) {
+		t.Fatalf("rows %v", got)
+	}
+	if !m.tree.rows[0].context || m.tree.rows[1].context || m.tree.shown != 2 {
+		t.Fatalf("clean parent must be context only: %+v shown %d", m.tree.rows, m.tree.shown)
+	}
+}
