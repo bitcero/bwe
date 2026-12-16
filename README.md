@@ -1,0 +1,88 @@
+# bwe
+
+Terminal UI to browse every git repo and worktree in a folder: changes, commits
+and syntax-highlighted diffs in one screen, without leaving the terminal.
+
+bwe only reads. The one exception is `f`, which runs `git fetch` to update the
+remote references.
+
+## Requirements
+
+- git
+- Go 1.27 or newer, to build it
+
+## Install
+
+```
+go install github.com/bitcero/bwe@latest
+```
+
+## Usage
+
+```
+bwe [folder]
+```
+
+Without a folder, bwe uses the folder where it runs. It finds repos up to three
+levels deep, skipping hidden folders and `node_modules`, and lists each repo with
+its worktrees under it, including worktrees that live outside the folder.
+
+The screen has four panels:
+
+1. **Repos**: repos and worktrees, with their state.
+2. **Files**: the local changes of the selected repo, or the files of a commit.
+3. **Commits**: the history of the current branch.
+4. **Diff**: the diff of the selected file.
+
+In the repos panel, each repo shows:
+
+| Mark | Meaning |
+| --- | --- |
+| `●` | changed files |
+| `↑` | commits not pushed |
+| `↓` | commits to pull |
+| `✓` | no local changes |
+
+`↑` and `↓` compare the branch with its upstream. When the branch has no
+upstream, they compare it with `origin/<branch>`, and when the branch was never
+pushed, with `origin/main`.
+
+The selected repo and the open diff refresh every 2 seconds, and the rest every
+30 seconds. Refreshing stops while the terminal is not focused.
+
+## Keys
+
+| Key | Action |
+| --- | --- |
+| `/` | filter repos and worktrees by name or branch |
+| `esc` | clear the filter |
+| `j` `k` `↑` `↓` | move or scroll |
+| `g` `G` | first and last |
+| `tab` `shift+tab` `→` `←` | next and previous panel |
+| `1`–`4` | go to a panel |
+| `enter` | open: files, diff or the files of a commit |
+| `l` | switch between local changes and the selected commit |
+| `]` `[` | next and previous hunk of the diff |
+| `ctrl+d` `ctrl+u` | half a page of the diff |
+| `e` | open the repo or the file in an editor |
+| `E` | choose another editor |
+| `L` | change the language |
+| `f` | fetch the selected repo |
+| `r` | refresh everything |
+| `?` | help |
+| `q` | quit |
+
+The mouse also works: a click selects a panel, a repo, a file or a commit, and
+the wheel scrolls the panel under the pointer. To select text in the terminal,
+drag while holding `shift`.
+
+## Editors
+
+`e` opens the selected repo, or the selected file at its first changed line, in a
+supported editor: Neovim or Zed. When both are installed, bwe asks which one to
+use the first time and keeps that choice until it closes.
+
+## Language
+
+The interface is in English or Spanish. bwe follows the system language
+(`LC_ALL`, `LC_MESSAGES`, then `LANG`), and `L` changes it while it runs.
