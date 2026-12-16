@@ -1,0 +1,153 @@
+package ui
+
+import "strings"
+
+type tree struct {
+	rows    []row
+	cursor  int
+	offset  int
+	free    bool
+	filter  string
+	editing bool
+	shown   int
+	total   int
+}
+
+type row struct {
+	path     string
+	name     string
+	worktree bool
+	last     bool
+	context  bool
+	match    int
+}
+
+func (m *Model) rebuildTree() {
+	t := &m.tree
+	t.free = false
+	t.rows = t.rows[:0]
+	t.shown, t.total = 0, 0
+	query := strings.ToLower(t.filter)
+	for _, repo := range m.repos {
+		t.total += 1 + len(repo.Worktrees)
+		repoAt, repoOK := m.match(query, repo.Path, repo.Name)
+		var wts []row
+		for _, wt := range repo.Worktrees {
+			at, ok := m.match(query, wt.Path, wt.Name)
+			if ok || repoOK {
+				wts = append(wts, row{path: wt.Path, name: wt.Name, worktree: true, match: at})
+			}
+		}
+		if !repoOK && len(wts) == 0 {
+			continue
+		}
+		if len(wts) > 0 {
+			wts[len(wts)-1].last = true
+		}
+		t.rows = append(t.rows, row{path: repo.Path, name: repo.Name, match: repoAt, context: !repoOK})
+		t.rows = append(t.rows, wts...)
+	}
+	for _, r := range t.rows {
+		if !r.context {
+			t.shown++
+		}
+	}
+	t.cursor = m.rowOf(m.sel)
+}
+
+func (m *Model) match(query, path, name string) (int, bool) {
+	if query == "" {
+		return -1, true
+	}
+	lower := strings.ToLower(name)
+	if i := strings.Index(lower, query); i >= 0 {
+		if len(lower) != len(name) {
+			return -1, true
+		}
+		return i, true
+	}
+	return -1, strings.Contains(strings.ToLower(m.summaries[path].Status.Branch), query)
+}
+
+func (m *Model) rowOf(path string) int {
+	first := -1
+	for i, r := range m.tree.rows {
+		if r.context {
+			continue
+		}
+		if r.path == path {
+			return i
+		}
+		if first < 0 {
+			first = i
+		}
+	}
+	return first
+}
+
+func (m *Model) moveTree(delta int) {
+	rows := m.tree.rows
+	i := m.tree.cursor
+	for step := 0; step != delta; {
+		dir := 1
+		if delta < 0 {
+			dir = -1
+		}
+		next := i + dir
+		for next >= 0 && next < len(rows) && rows[next].context {
+			next += dir
+		}
+		if next < 0 || next >= len(rows) {
+			break
+		}
+		i = next
+		step += dir
+	}
+	m.tree.cursor = i
+	m.tree.free = false
+}
+
+func (m *Model) treeEdge(last bool) {
+	m.tree.free = false
+	m.tree.cursor = -1
+	for i, r := range m.tree.rows {
+		if r.context {
+			continue
+		}
+		if m.tree.cursor < 0 || last {
+			m.tree.cursor = i
+		}
+	}
+}
+
+func (m *Model) selectedPath() string {
+	if m.tree.cursor < 0 || m.tree.cursor >= len(m.tree.rows) {
+		return ""
+	}
+	return m.tree.rows[m.tree.cursor].path
+}
+
+func (m *Model) repoName(path string) string {
+	for _, r := range m.repos {
+		if r.Path == path {
+			return r.Name
+		}
+		for _, wt := range r.Worktrees {
+			if wt.Path == path {
+				return wt.Name
+			}
+		}
+	}
+	return path
+}
+
+func (m *Model) paths() []string {
+	var list []string
+	for _, r := range m.repos {
+		list = append(list, r.Path)
+		for _, wt := range r.Worktrees {
+			list = append(list, wt.Path)
+		}
+	}
+	return list
+}

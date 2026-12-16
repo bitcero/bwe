@@ -1,0 +1,198 @@
+package ui
+
+import (
+	"time"
+
+	"bwe/internal/diff"
+	"bwe/internal/editor"
+	"bwe/internal/git"
+	"bwe/internal/i18n"
+	"bwe/internal/lru"
+	"bwe/internal/syntax"
+
+	tea "charm.land/bubbletea/v2"
+)
+
+type panel int
+
+const (
+	panelRepos panel = iota
+	panelFiles
+	panelCommits
+	panelDiff
+)
+
+type mode int
+
+const (
+	modeLocal mode = iota
+	modeCommit
+)
+
+const (
+	tickEvery    = 2 * time.Second
+	refreshAll   = 30 * time.Second
+	settleDelay  = 50 * time.Millisecond
+	noticeFor    = 5 * time.Second
+	cacheEntries = 128
+)
+
+type Model struct {
+	t             *i18n.Text
+	root          string
+	width, height int
+	termFocused   bool
+	focus         panel
+
+	repos       []git.Repo
+	summaries   map[string]git.Summary
+	failures    map[string]error
+	refreshedAt time.Time
+	loadingAll  bool
+
+	tree tree
+	sel  string
+
+	detail detail
+	diff   diffView
+
+	editors []editor.Editor
+	editor  int
+	picker  *picker
+	help    bool
+	notice  notice
+
+	gens    gens
+	pending pending
+
+	commitFiles *lru.Cache[commitKey, []git.FileStat]
+	commitDiffs *lru.Cache[diffTarget, diffData]
+}
+
+type commitKey struct {
+	repo string
+	hash string
+}
+
+type gens struct {
+	repo, file, commit, detail, diff int
+}
+
+type pending struct {
+	detail, diff int
+	fetch        string
+}
+
+type notice struct {
+	text  string
+	err   bool
+	until time.Time
+}
+
+type pickerKind int
+
+const (
+	pickEditor pickerKind = iota
+	pickLanguage
+)
+
+type picker struct {
+	kind   pickerKind
+	cursor int
+	target target
+}
+
+type target struct {
+	dir  string
+	file string
+	line int
+}
+
+type detail struct {
+	path    string
+	summary git.Summary
+	loaded  bool
+	err     error
+
+	history    git.History
+	historyKey string
+
+	staged   map[string]git.FileStat
+	unstaged map[string]git.FileStat
+	files    []fileItem
+	fileList list
+
+	commits        list
+	mode           mode
+	commit         *git.Commit
+	commitFiles    []fileItem
+	commitFileList list
+	commitErr      error
+}
+
+type list struct {
+	cursor int
+	offset int
+	free   bool
+}
+
+type diffData struct {
+	raw   []byte
+	lang  string
+	file  diff.File
+	spans [][]syntax.Span
+}
+
+type diffView struct {
+	target diffTarget
+	data   diffData
+	loaded bool
+	err    error
+	offset int
+	wrap   wrapped
+}
+
+func New(root string, t *i18n.Text) Model {
+	return Model{
+		t:           t,
+		root:        root,
+		termFocused: true,
+		summaries:   map[string]git.Summary{},
+		failures:    map[string]error{},
+		editors:     editor.Installed(),
+		editor:      -1,
+		commitFiles: lru.New[commitKey, []git.FileStat](cacheEntries),
+		commitDiffs: lru.New[diffTarget, diffData](cacheEntries),
+	}
+}
+
+func (m Model) Init() tea.Cmd {
+	return tea.Batch(discover(m.root), tick())
+}
+
+type tickMsg struct{}
+
+func tick() tea.Cmd {
+	return tea.Tick(tickEvery, func(time.Time) tea.Msg { return tickMsg{} })
+}
+
+type settleKind int
+
+const (
+	settleRepo settleKind = iota
+	settleFile
+	settleCommit
+)
+
+type settleMsg struct {
+	kind settleKind
+	gen  int
+}
+
+func settle(kind settleKind, gen int) tea.Cmd {
+	return tea.Tick(settleDelay, func(time.Time) tea.Msg { return settleMsg{kind: kind, gen: gen} })
+}
+
+func (m *Model) say(text string, err bool) {
+	m.notice = notice{text: text, err: err, until: time.Now().Add(noticeFor)}
+}
