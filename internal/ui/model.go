@@ -3,12 +3,12 @@ package ui
 import (
 	"time"
 
-	"bwe/internal/diff"
-	"bwe/internal/editor"
-	"bwe/internal/git"
-	"bwe/internal/i18n"
-	"bwe/internal/lru"
-	"bwe/internal/syntax"
+	"github.com/bitcero/bwe/internal/diff"
+	"github.com/bitcero/bwe/internal/editor"
+	"github.com/bitcero/bwe/internal/git"
+	"github.com/bitcero/bwe/internal/i18n"
+	"github.com/bitcero/bwe/internal/lru"
+	"github.com/bitcero/bwe/internal/syntax"
 
 	tea "charm.land/bubbletea/v2"
 )

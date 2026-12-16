@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"bwe/internal/git"
+	"github.com/bitcero/bwe/internal/git"
 )
 
 func (m *Model) middleColumn(l layout) []string {

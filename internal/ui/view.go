@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"bwe/internal/git"
+	"github.com/bitcero/bwe/internal/git"
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"

@@ -4,8 +4,8 @@ import (
 	"strconv"
 	"strings"
 
-	"bwe/internal/diff"
-	"bwe/internal/syntax"
+	"github.com/bitcero/bwe/internal/diff"
+	"github.com/bitcero/bwe/internal/syntax"
 )
 
 const tabWidth = 4

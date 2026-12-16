@@ -7,9 +7,9 @@ import (
 	"sync"
 	"time"
 
-	"bwe/internal/diff"
-	"bwe/internal/git"
-	"bwe/internal/syntax"
+	"github.com/bitcero/bwe/internal/diff"
+	"github.com/bitcero/bwe/internal/git"
+	"github.com/bitcero/bwe/internal/syntax"
 
 	tea "charm.land/bubbletea/v2"
 )

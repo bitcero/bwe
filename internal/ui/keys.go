@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"unicode/utf8"
 
-	"bwe/internal/i18n"
+	"github.com/bitcero/bwe/internal/i18n"
 
 	tea "charm.land/bubbletea/v2"
 )

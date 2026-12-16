@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"bwe/internal/editor"
-	"bwe/internal/git"
+	"github.com/bitcero/bwe/internal/editor"
+	"github.com/bitcero/bwe/internal/git"
 
 	tea "charm.land/bubbletea/v2"
 )

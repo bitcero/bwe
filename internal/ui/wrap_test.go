@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"bwe/internal/diff"
-	"bwe/internal/syntax"
+	"github.com/bitcero/bwe/internal/diff"
+	"github.com/bitcero/bwe/internal/syntax"
 )
 
 func rowsText(rows []diffRow) []string {

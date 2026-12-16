@@ -1,7 +1,7 @@
 package ui
 
 import (
-	"bwe/internal/git"
+	"github.com/bitcero/bwe/internal/git"
 )
 
 type group int

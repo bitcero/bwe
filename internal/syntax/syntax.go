@@ -3,7 +3,7 @@ package syntax
 import (
 	"strings"
 
-	"bwe/internal/diff"
+	"github.com/bitcero/bwe/internal/diff"
 
 	"github.com/alecthomas/chroma/v2"
 	"github.com/alecthomas/chroma/v2/lexers"

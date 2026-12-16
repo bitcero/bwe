@@ -1,4 +1,4 @@
-module bwe
+module github.com/bitcero/bwe
 
 go 1.27.1
 

@@ -5,8 +5,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"bwe/internal/i18n"
-	"bwe/internal/ui"
+	"github.com/bitcero/bwe/internal/i18n"
+	"github.com/bitcero/bwe/internal/ui"
 
 	tea "charm.land/bubbletea/v2"
 )
