@@ -115,6 +115,10 @@ type Text struct {
 	CmdToggle          string
 	CmdOnlyChanged     string
 	OnlyChanged        string
+	CmdSort            string
+	Sort               string
+	ByActivity         string
+	ByName             string
 	CmdPR              string
 	NeedGh             string
 	OpeningPR          string
@@ -248,6 +252,10 @@ var english = Text{
 	CmdToggle:          "Switch between local changes and the commit",
 	CmdOnlyChanged:     "Show only repos with changes, or all",
 	OnlyChanged:        "with changes",
+	CmdSort:            "Sort repos by activity or by name",
+	Sort:               "sort",
+	ByActivity:         "by activity",
+	ByName:             "by name",
 	CmdPR:              "Open the pull request of the branch in the browser",
 	NeedGh:             "Install gh to open pull requests",
 	OpeningPR:          "Opening the pull request of %s…",
@@ -380,6 +388,10 @@ var spanish = Text{
 	CmdToggle:          "Alternar entre cambios locales y el commit",
 	CmdOnlyChanged:     "Mostrar solo los repos con cambios, o todos",
 	OnlyChanged:        "con cambios",
+	CmdSort:            "Ordenar los repos por actividad o por nombre",
+	Sort:               "ordenar",
+	ByActivity:         "por actividad",
+	ByName:             "por nombre",
 	CmdPR:              "Abrir en el navegador el pull request de la rama",
 	NeedGh:             "Instala gh para abrir pull requests",
 	OpeningPR:          "Abriendo el pull request de %s…",

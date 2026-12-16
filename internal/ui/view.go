@@ -173,7 +173,7 @@ func (m *Model) panelHints() []hint {
 	var hints []hint
 	switch m.focus {
 	case panelRepos:
-		hints = []hint{{"/", t.Filter}, {"j k", t.Move}, {"enter", t.Open}, {"c", t.OnlyChanged}, {"e", t.Editor}, {"y", t.Copy}, {"p", "PR"}, {"f", t.Fetch}}
+		hints = []hint{{"/", t.Filter}, {"j k", t.Move}, {"enter", t.Open}, {"c", t.OnlyChanged}, {"s", t.Sort}, {"e", t.Editor}, {"y", t.Copy}, {"p", "PR"}, {"f", t.Fetch}}
 		if m.tree.filter != "" {
 			hints = append([]hint{{"esc", t.ClearFilter}}, hints...)
 		}

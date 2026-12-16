@@ -79,6 +79,10 @@ func (m *Model) run(key string) tea.Cmd {
 		m.tree.free = false
 		m.rebuildTree()
 		return m.selectionChanged()
+	case "s":
+		m.tree.byName = !m.tree.byName
+		m.tree.free = false
+		m.rebuildTree()
 	case "l":
 		return m.toggleMode()
 	default:

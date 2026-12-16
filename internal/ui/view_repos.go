@@ -39,7 +39,10 @@ func (m *Model) reposPanel(l layout) []string {
 	for _, lg := range l.legend {
 		body = append(body, padded(iw, lg))
 	}
-	title := m.t.ReposTitle
+	title := m.t.ReposTitle + " · " + m.t.ByActivity
+	if m.tree.byName {
+		title = m.t.ReposTitle + " · " + m.t.ByName
+	}
 	if m.tree.changed {
 		title += " · " + m.t.OnlyChanged
 	}

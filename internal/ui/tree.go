@@ -16,6 +16,7 @@ type tree struct {
 	filter  string
 	editing bool
 	changed bool
+	byName  bool
 	shown   int
 	total   int
 }
@@ -38,7 +39,11 @@ func (m *Model) rebuildTree() {
 	t.rows = t.rows[:0]
 	t.shown, t.total = 0, 0
 	query := strings.ToLower(t.filter)
-	for _, repo := range m.byActivity() {
+	repos := m.repos
+	if !t.byName {
+		repos = m.byActivity()
+	}
+	for _, repo := range repos {
 		t.total += 1 + len(repo.Worktrees)
 		repoAt, repoMatch := m.match(query, repo.Path, repo.Name)
 		var wts []row
