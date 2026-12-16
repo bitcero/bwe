@@ -32,7 +32,8 @@ The screen has four panels:
 
 1. **Repos**: repos and worktrees, with their state.
 2. **Files**: the local changes of the selected repo, or the files of a commit.
-3. **Commits**: the history of the current branch.
+3. **Commits**: the history of the current branch, loaded in pages of 100 as you
+   reach the end of the list.
 4. **Diff**: the diff of the selected file.
 
 In the repos panel, each repo shows:
@@ -55,8 +56,9 @@ The selected repo and the open diff refresh every 2 seconds, and the rest every
 
 | Key | Action |
 | --- | --- |
-| `/` | filter repos and worktrees by name or branch |
-| `esc` | clear the filter |
+| `/` | filter repos and worktrees by name or branch; in the diff panel, search the diff |
+| `n` `N` | next and previous match of the search |
+| `esc` | clear the filter or the search |
 | `j` `k` `↑` `↓` | move or scroll |
 | `g` `G` | first and last |
 | `tab` `shift+tab` `→` `←` | next and previous panel |
@@ -68,6 +70,7 @@ The selected repo and the open diff refresh every 2 seconds, and the rest every
 | `e` | open the repo or the file in an editor |
 | `E` | choose another editor |
 | `L` | change the language |
+| `y` | copy the branch, the file path or the commit hash, depending on the panel |
 | `f` | fetch the selected repo |
 | `r` | refresh everything |
 | `?` | help |
