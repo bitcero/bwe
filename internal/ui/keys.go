@@ -246,6 +246,7 @@ func (m *Model) filterKey(msg tea.KeyPressMsg) tea.Cmd {
 
 func (m *Model) setFilter(filter string) tea.Cmd {
 	m.tree.filter = filter
+	m.tree.free = false
 	m.rebuildTree()
 	return m.selectionChanged()
 }

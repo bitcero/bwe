@@ -139,9 +139,6 @@ func (m *Model) onSummaries(msg summariesMsg) tea.Cmd {
 	if m.detail.loaded {
 		m.summaries[m.detail.path] = m.detail.summary
 	}
-	if m.tree.filter == "" {
-		return nil
-	}
 	m.rebuildTree()
 	return m.selectionChanged()
 }
@@ -203,6 +200,7 @@ func (m *Model) onDetail(msg detailMsg) tea.Cmd {
 	d.summary = msg.summary
 	m.summaries[msg.path] = msg.summary
 	delete(m.failures, msg.path)
+	m.rebuildTree()
 	if msg.history != nil {
 		d.history, d.historyKey = *msg.history, msg.historyKey
 	}

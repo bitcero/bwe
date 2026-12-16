@@ -1,6 +1,12 @@
 package ui
 
-import "strings"
+import (
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/bitcero/bwe/internal/git"
+)
 
 type tree struct {
 	rows    []row
@@ -24,11 +30,10 @@ type row struct {
 
 func (m *Model) rebuildTree() {
 	t := &m.tree
-	t.free = false
 	t.rows = t.rows[:0]
 	t.shown, t.total = 0, 0
 	query := strings.ToLower(t.filter)
-	for _, repo := range m.repos {
+	for _, repo := range m.byActivity() {
 		t.total += 1 + len(repo.Worktrees)
 		repoAt, repoOK := m.match(query, repo.Path, repo.Name)
 		var wts []row
@@ -53,6 +58,29 @@ func (m *Model) rebuildTree() {
 		}
 	}
 	t.cursor = m.rowOf(m.sel)
+}
+
+// byActivity orders repos by their latest activity, counting their worktrees,
+// and the worktrees of each repo by theirs; ties keep the name order.
+func (m *Model) byActivity() []git.Repo {
+	latest := func(path string) time.Time { return m.summaries[path].Activity }
+	newer := func(a, b time.Time) int { return b.Compare(a) }
+
+	repos := make([]git.Repo, len(m.repos))
+	activity := make(map[string]time.Time, len(m.repos))
+	for i, r := range m.repos {
+		r.Worktrees = slices.Clone(r.Worktrees)
+		slices.SortStableFunc(r.Worktrees, func(a, b git.Worktree) int { return newer(latest(a.Path), latest(b.Path)) })
+		at := latest(r.Path)
+		for _, wt := range r.Worktrees {
+			if l := latest(wt.Path); l.After(at) {
+				at = l
+			}
+		}
+		repos[i], activity[r.Path] = r, at
+	}
+	slices.SortStableFunc(repos, func(a, b git.Repo) int { return newer(activity[a.Path], activity[b.Path]) })
+	return repos
 }
 
 func (m *Model) match(query, path, name string) (int, bool) {
