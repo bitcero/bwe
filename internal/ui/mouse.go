@@ -60,6 +60,10 @@ func (m *Model) onClick(msg tea.MouseClickMsg) tea.Cmd {
 }
 
 func (m *Model) clickRepo(line int) tea.Cmd {
+	if line == 0 {
+		m.tree.editing = true
+		return nil
+	}
 	i := m.tree.offset + line - 2
 	if line < 2 || i >= len(m.tree.rows) || m.tree.rows[i].context {
 		return nil
@@ -116,7 +120,7 @@ func (m *Model) clickCommit(line int) tea.Cmd {
 		return nil
 	}
 	ahead := len(d.history.Ahead)
-	if d.history.Ref != "" && n >= ahead {
+	if d.separator() && n >= ahead {
 		if n == ahead {
 			return nil
 		}

@@ -19,7 +19,35 @@ type editorMsg struct {
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	cmd := m.update(msg)
 	m.fitScroll()
-	return m, cmd
+	return m, tea.Batch(cmd, m.moreCommitsIfNeeded())
+}
+
+// moreCommitsIfNeeded loads the next page of commits once the end of the list
+// is on screen.
+func (m *Model) moreCommitsIfNeeded() tea.Cmd {
+	d := &m.detail
+	if d.historyKey == "" || d.history.Complete() || m.pending.commits {
+		return nil
+	}
+	l := m.layout()
+	if !l.ok || d.commits.offset+l.commitsBody < commitLines(d) {
+		return nil
+	}
+	m.pending.commits = true
+	return loadMoreCommits(d.path, d.historyKey, d.history)
+}
+
+func (m *Model) onMoreCommits(msg moreCommitsMsg) {
+	m.pending.commits = false
+	d := &m.detail
+	if msg.path != d.path || msg.key != d.historyKey {
+		return
+	}
+	if msg.err != nil {
+		m.say(msg.err.Error(), true)
+		return
+	}
+	d.history = msg.history
 }
 
 func (m *Model) update(msg tea.Msg) tea.Cmd {
@@ -49,6 +77,8 @@ func (m *Model) update(msg tea.Msg) tea.Cmd {
 		return m.onDetail(msg)
 	case commitFilesMsg:
 		return m.onCommitFiles(msg)
+	case moreCommitsMsg:
+		m.onMoreCommits(msg)
 	case diffMsg:
 		m.onDiff(msg)
 	case fetchMsg:
@@ -128,7 +158,7 @@ func (m *Model) selectionChanged() tea.Cmd {
 		m.detail.files = localItems(s.Status, nil, nil)
 	}
 	m.diff = diffView{}
-	m.pending.detail, m.pending.diff = 0, 0
+	m.pending.detail, m.pending.diff, m.pending.commits = 0, 0, false
 	m.gens.repo++
 	if path == "" {
 		return nil

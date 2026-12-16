@@ -26,10 +26,19 @@ func (m Model) View() tea.View {
 	v.BackgroundColor = appBackground
 	v.ForegroundColor = appForeground
 	v.WindowTitle = "bwe"
-	if m.tree.editing && m.picker == nil && !m.help {
-		v.Cursor = tea.NewCursor(5+width(m.tree.filter), 3)
-		v.Cursor.Color = appForeground
+	if m.picker != nil || m.help {
+		return v
 	}
+	switch {
+	case m.tree.editing:
+		v.Cursor = tea.NewCursor(5+width(m.tree.filter), 3)
+	case m.search.editing:
+		l := m.layout()
+		v.Cursor = tea.NewCursor(l.left+l.mid+7+width(m.search.query), 3)
+	default:
+		return v
+	}
+	v.Cursor.Color = appForeground
 	return v
 }
 
@@ -133,6 +142,8 @@ func (m *Model) footer() string {
 		hints = []hint{{"?", t.CloseHelp}}
 	case m.tree.editing:
 		hints = []hint{{"esc", t.ClearFilter}, {"enter", t.Accept}, {"↑ ↓", t.Move}}
+	case m.search.editing:
+		hints = []hint{{"enter", t.Accept}, {"esc", t.Cancel}}
 	default:
 		hints = m.panelHints()
 	}
@@ -160,16 +171,16 @@ func (m *Model) panelHints() []hint {
 	var hints []hint
 	switch m.focus {
 	case panelRepos:
-		hints = []hint{{"/", t.Filter}, {"j k", t.Move}, {"enter", t.Open}, {"e", t.Editor}, {"f", t.Fetch}}
+		hints = []hint{{"/", t.Filter}, {"j k", t.Move}, {"enter", t.Open}, {"e", t.Editor}, {"y", t.Copy}, {"f", t.Fetch}}
 		if m.tree.filter != "" {
 			hints = append([]hint{{"esc", t.ClearFilter}}, hints...)
 		}
 	case panelFiles:
-		hints = append([]hint{{"j k", t.Move}, {"enter", t.ViewDiff}, {"e", t.Editor}}, toggle...)
+		hints = append([]hint{{"j k", t.Move}, {"enter", t.ViewDiff}, {"e", t.Editor}, {"y", t.Copy}}, toggle...)
 	case panelCommits:
-		hints = append([]hint{{"j k", t.Commit}, {"enter", t.ViewCommit}}, toggle...)
+		hints = append([]hint{{"j k", t.Commit}, {"enter", t.ViewCommit}, {"y", t.Copy}}, toggle...)
 	case panelDiff:
-		hints = []hint{{"j k", t.Scroll}, {"] [", t.HunkNav}, {"ctrl+d ctrl+u", t.HalfPage}, {"e", t.Editor}}
+		hints = []hint{{"j k", t.Scroll}, {"/", t.Search}, {"n N", t.NextMatch}, {"] [", t.HunkNav}, {"e", t.Editor}, {"y", t.Copy}}
 	}
 	hints = append(hints, common...)
 	return append(hints, hint{"r", t.Refresh}, hint{"?", t.Help})

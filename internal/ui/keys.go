@@ -24,6 +24,8 @@ func (m *Model) onKey(msg tea.KeyPressMsg) tea.Cmd {
 		return nil
 	case m.tree.editing:
 		return m.filterKey(msg)
+	case m.search.editing:
+		return m.searchKey(msg)
 	}
 
 	switch key {
@@ -42,9 +44,17 @@ func (m *Model) onKey(msg tea.KeyPressMsg) tea.Cmd {
 	case "1", "2", "3", "4":
 		m.focus = panel(key[0] - '1')
 	case "/":
+		if m.focus == panelDiff {
+			m.startSearch()
+			return nil
+		}
 		m.focus = panelRepos
 		m.tree.editing = true
 	case "esc":
+		if m.focus == panelDiff && m.search.query != "" {
+			m.search = search{}
+			return nil
+		}
 		if m.tree.filter != "" {
 			return m.setFilter("")
 		}
@@ -58,6 +68,8 @@ func (m *Model) onKey(msg tea.KeyPressMsg) tea.Cmd {
 		return m.openEditor(true)
 	case "L":
 		m.openLanguages()
+	case "y":
+		return m.copySelection()
 	case "l":
 		return m.toggleMode()
 	default:
@@ -182,6 +194,10 @@ func (m *Model) diffKey(key string) {
 		v.offset = 0
 	case "G", "end":
 		v.offset = len(v.wrap.rows)
+	case "n":
+		m.nextHit(1)
+	case "N":
+		m.nextHit(-1)
 	case "]":
 		for _, h := range v.wrap.hunks {
 			if h > v.offset {
@@ -280,6 +296,28 @@ func (m *Model) openLanguages() {
 		}
 	}
 	m.picker = &picker{kind: pickLanguage, cursor: cursor}
+}
+
+func (m *Model) copySelection() tea.Cmd {
+	d := &m.detail
+	var text string
+	switch m.focus {
+	case panelRepos:
+		text = branchLabel(d.summary.Status.Branch, d.summary.Status.Head)
+	case panelFiles, panelDiff:
+		if it, ok := d.selectedFile(); ok {
+			text = it.path
+		}
+	case panelCommits:
+		if c, ok := d.commitAt(d.commits.cursor); ok {
+			text = c.Hash
+		}
+	}
+	if text == "" {
+		return nil
+	}
+	m.say(fmt.Sprintf(m.t.Copied, text), false)
+	return tea.SetClipboard(text)
 }
 
 func (m *Model) startFetch() tea.Cmd {

@@ -129,6 +129,10 @@ func (d *detail) setLocal(items []fileItem) {
 	d.fileList.cursor = max(min(at, len(items)-1), 0)
 }
 
+func (d *detail) separator() bool {
+	return d.history.Ref != "" && d.history.AheadDone
+}
+
 func (d *detail) commitCount() int {
 	return len(d.history.Ahead) + len(d.history.Base)
 }

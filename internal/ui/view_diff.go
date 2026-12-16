@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"fmt"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -15,6 +16,9 @@ func (m *Model) diffPanel(l layout) []string {
 	d := &m.detail
 	title := m.t.DiffTitle
 	var body []string
+	if m.search.active() {
+		body = append(body, m.searchLine(iw))
+	}
 
 	switch {
 	case t.file == "":
@@ -39,6 +43,21 @@ func (m *Model) diffPanel(l layout) []string {
 		body = append(body, m.diffLines(l.diffBody, iw)...)
 	}
 	return frame(title, m.focus == panelDiff, l.right, l.body, body)
+}
+
+func (m *Model) searchLine(iw int) string {
+	s := &m.search
+	var count []seg
+	switch {
+	case s.query == "":
+	case len(s.hits) == 0:
+		count = []seg{{fg(red), m.t.NoMatches}, {plain, " "}}
+	default:
+		count = []seg{{muted, fmt.Sprintf(m.t.SearchCount, s.cur+1, len(s.hits))}, {plain, " "}}
+	}
+	ln := newLine(iw, none)
+	ln.split([]seg{{plain, " "}, {style{fg: amber, bold: true}, "/"}, {plain, " "}, {plain, s.query}}, count)
+	return ln.String()
 }
 
 func (m *Model) localMeta(iw int) string {
@@ -93,12 +112,12 @@ func (m *Model) diffLines(height, iw int) []string {
 	out := make([]string, 0, height)
 	for i := m.diff.offset; i < m.diff.offset+height && i < len(w.rows); i++ {
 		r := w.rows[i]
-		out = append(out, diffLine(lines[r.line], r, w.numWidth, iw))
+		out = append(out, diffLine(lines[r.line], r, w.numWidth, iw, m.search.query))
 	}
 	return out
 }
 
-func diffLine(dl diff.Line, r diffRow, nw, iw int) string {
+func diffLine(dl diff.Line, r diffRow, nw, iw int, query string) string {
 	switch dl.Kind {
 	case diff.Hunk:
 		ln := newLine(iw, bgHunk)
@@ -123,9 +142,7 @@ func diffLine(dl diff.Line, r diffRow, nw, iw int) string {
 	}
 	ln := newLine(iw, bg)
 	ln.segs(seg{fg(fgLineNo), old}, seg{fg(fgLineNo), cur}, seg{signSt, " " + sign + " "})
-	for _, s := range r.spans {
-		ln.add(classStyle(s.Class), s.Text)
-	}
+	ln.segs(codeSegs(r.spans, query)...)
 	return ln.String()
 }
 

@@ -101,7 +101,16 @@ type Text struct {
 	HelpEditor    string
 	HelpPickAgain string
 	HelpLanguage  string
+	HelpCopy      string
+	HelpSearch    string
+	HelpNextMatch string
 	HelpFetch     string
+	Copy          string
+	Copied        string
+	Search        string
+	NextMatch     string
+	SearchCount   string
+	NoMatches     string
 	HelpRefresh   string
 
 	Now       string
@@ -208,6 +217,15 @@ var english = Text{
 	HelpEditor:    "open in the editor",
 	HelpPickAgain: "choose another editor",
 	HelpLanguage:  "change the language",
+	HelpCopy:      "copy the branch, the file path or the commit hash",
+	HelpSearch:    "search in the diff (from the diff panel)",
+	HelpNextMatch: "next and previous match",
+	Copy:          "copy",
+	Copied:        "Copied %s",
+	Search:        "search",
+	NextMatch:     "next / previous",
+	SearchCount:   "%d of %d",
+	NoMatches:     "no matches",
 	HelpFetch:     "fetch the selected repo",
 	HelpRefresh:   "refresh everything",
 
@@ -314,6 +332,15 @@ var spanish = Text{
 	HelpEditor:    "abrir en el editor",
 	HelpPickAgain: "elegir otro editor",
 	HelpLanguage:  "cambiar el idioma",
+	HelpCopy:      "copiar la rama, la ruta del archivo o el hash del commit",
+	HelpSearch:    "buscar en el diff (desde el panel del diff)",
+	HelpNextMatch: "coincidencia siguiente y anterior",
+	Copy:          "copiar",
+	Copied:        "Copiado: %s",
+	Search:        "buscar",
+	NextMatch:     "siguiente / anterior",
+	SearchCount:   "%d de %d",
+	NoMatches:     "sin coincidencias",
 	HelpFetch:     "fetch del repo seleccionado",
 	HelpRefresh:   "refrescar todo",
 

@@ -57,6 +57,9 @@ func (m *Model) layout() layout {
 	if d.mode == modeCommit && d.commit != nil {
 		l.diffMeta = 3
 	}
+	if m.search.active() {
+		l.diffMeta++
+	}
 	l.diffBody = max(l.body-2-l.diffMeta, 1)
 	return l
 }
@@ -93,6 +96,13 @@ func (m *Model) fitScroll() {
 
 	if m.diff.loaded && m.diff.wrap.width != l.right-2 {
 		m.diff.wrap = wrapDiff(&m.diff.data, l.right-2)
+		m.search.dirty = true
+	}
+	switch {
+	case !m.diff.loaded:
+		m.search.hits = m.search.hits[:0]
+	case m.search.dirty:
+		m.refreshHits()
 	}
 	m.diff.offset = clamp(m.diff.offset, 0, max(len(m.diff.wrap.rows)-l.diffBody, 0))
 }
@@ -110,7 +120,7 @@ func visible(offset, at, height, total int, free bool) int {
 }
 
 func commitLine(d *detail, i int) int {
-	if d.history.Ref != "" && i >= len(d.history.Ahead) {
+	if d.separator() && i >= len(d.history.Ahead) {
 		return i + 1
 	}
 	return i
@@ -118,7 +128,7 @@ func commitLine(d *detail, i int) int {
 
 func commitLines(d *detail) int {
 	n := d.commitCount()
-	if d.history.Ref != "" {
+	if d.separator() {
 		n++
 	}
 	return n

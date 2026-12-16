@@ -232,7 +232,7 @@ func (m *Model) commitRows(l layout) []string {
 	total := commitLines(d)
 	for line := d.commits.offset; line < d.commits.offset+l.commitsBody && line < total; line++ {
 		idx := line
-		if d.history.Ref != "" && line >= len(d.history.Ahead) {
+		if d.separator() && line >= len(d.history.Ahead) {
 			if line == len(d.history.Ahead) {
 				body = append(body, separator(d.history.Ref, iw))
 				continue

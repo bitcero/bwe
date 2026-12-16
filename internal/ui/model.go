@@ -55,6 +55,7 @@ type Model struct {
 
 	detail detail
 	diff   diffView
+	search search
 
 	editors []editor.Editor
 	editor  int
@@ -81,6 +82,7 @@ type gens struct {
 type pending struct {
 	detail, diff int
 	fetch        string
+	commits      bool
 }
 
 type notice struct {

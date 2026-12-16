@@ -115,6 +115,22 @@ func loadDetail(gen int, path string, base detailBase) tea.Cmd {
 	}
 }
 
+type moreCommitsMsg struct {
+	path    string
+	key     string
+	history git.History
+	err     error
+}
+
+func loadMoreCommits(path, key string, h git.History) tea.Cmd {
+	return func() tea.Msg {
+		ctx, cancel := context.WithTimeout(context.Background(), readTimeout)
+		defer cancel()
+		more, err := h.More(ctx, path)
+		return moreCommitsMsg{path: path, key: key, history: more, err: err}
+	}
+}
+
 type commitFilesMsg struct {
 	path  string
 	hash  string
