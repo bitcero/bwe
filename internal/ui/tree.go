@@ -66,9 +66,16 @@ func (m *Model) rebuildTree() {
 	t.cursor = m.rowOf(m.sel)
 }
 
-// keeps says whether a repo passes the "only with changes" view.
+// keeps says whether a repo passes the "only with changes" view; a repo git
+// could not read stays, since its state is unknown.
 func (m *Model) keeps(path string) bool {
-	return !m.tree.changed || len(m.summaries[path].Status.Changes) > 0
+	if !m.tree.changed {
+		return true
+	}
+	if _, failed := m.failures[path]; failed {
+		return true
+	}
+	return len(m.summaries[path].Status.Changes) > 0
 }
 
 // byActivity orders repos by their latest activity, counting their worktrees,
