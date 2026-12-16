@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"errors"
 	"slices"
 	"testing"
 	"time"
@@ -57,5 +58,40 @@ func TestTreeShowsOnlyReposWithChanges(t *testing.T) {
 	}
 	if !m.tree.rows[0].context || m.tree.rows[1].context || m.tree.shown != 2 {
 		t.Fatalf("clean parent must be context only: %+v shown %d", m.tree.rows, m.tree.shown)
+	}
+}
+
+func TestChangesViewKeepsReposGitCouldNotRead(t *testing.T) {
+	m := &Model{
+		repos:     []git.Repo{{Path: "/broken", Name: "broken"}, {Path: "/clean", Name: "clean"}},
+		summaries: map[string]git.Summary{},
+		failures:  map[string]error{"/broken": errors.New("bad object")},
+	}
+	m.tree.changed = true
+	m.rebuildTree()
+
+	if got := treePaths(m); !slices.Equal(got, []string{"/broken"}) {
+		t.Fatalf("rows %v", got)
+	}
+}
+
+func TestSelectionFollowsWhenTheSelectedRepoLeavesTheChangesView(t *testing.T) {
+	changed := git.Summary{Status: git.Status{Head: "abc", Changes: []git.Change{{Path: "x", Unstaged: 'M'}}}}
+	m := &Model{
+		repos:     []git.Repo{{Path: "/a", Name: "a"}, {Path: "/b", Name: "b"}},
+		summaries: map[string]git.Summary{"/a": changed, "/b": changed},
+		failures:  map[string]error{},
+	}
+	m.tree.changed = true
+	m.rebuildTree()
+	m.selectionChanged()
+	if m.sel != "/a" {
+		t.Fatalf("selected %q", m.sel)
+	}
+
+	m.onDetail(detailMsg{path: "/a", summary: git.Summary{Status: git.Status{Head: "abc"}}})
+
+	if m.sel != "/b" || m.detail.path != "/b" {
+		t.Fatalf("selected %q, detail of %q", m.sel, m.detail.path)
 	}
 }
