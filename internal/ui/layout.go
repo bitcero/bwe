@@ -79,8 +79,12 @@ func (m *Model) fitScroll() {
 		}
 	}
 	fl.offset = visible(fl.offset, at, l.filesBody, len(rows), fl.free)
-	if !fl.free && at > 0 && fl.offset == at && rows[at-1].item < 0 && l.filesBody > 1 {
-		fl.offset--
+	headers := 0
+	for at-headers > 0 && rows[at-headers-1].header() {
+		headers++
+	}
+	if !fl.free && fl.offset > at-headers {
+		fl.offset = max(at-headers, at-l.filesBody+1, 0)
 	}
 
 	cl := &d.commits

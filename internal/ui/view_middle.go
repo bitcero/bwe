@@ -2,6 +2,7 @@ package ui
 
 import (
 	"fmt"
+	"path"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -80,11 +81,14 @@ func (m *Model) filesPanel(l layout) []string {
 	fl := d.fileCursor()
 	for i := fl.offset; i < fl.offset+l.filesBody && i < len(rows); i++ {
 		r := rows[i]
-		if r.item < 0 {
+		switch {
+		case r.header() && r.folder != "":
+			body = append(body, padded(iw, []seg{{plain, truncateLeft(r.folder, iw-2)}}))
+		case r.header():
 			body = append(body, padded(iw, []seg{m.groupLabel(r.label)}))
-			continue
+		default:
+			body = append(body, fileRowLine(items[r.item], r, r.item == fl.cursor, iw))
 		}
-		body = append(body, fileRowLine(items[r.item], r.item == fl.cursor, iw))
 	}
 	return frame(title, m.focus == panelFiles, l.mid, l.filesHeight, body)
 }
@@ -160,7 +164,7 @@ func codeColor(c byte) color {
 	return amber
 }
 
-func fileRowLine(it fileItem, selected bool, iw int) string {
+func fileRowLine(it fileItem, r fileRow, selected bool, iw int) string {
 	bg := none
 	if selected {
 		bg = bgSelect
@@ -185,9 +189,23 @@ func fileRowLine(it fileItem, selected bool, iw int) string {
 	if selected {
 		nameSt = strong
 	}
-	path := truncateLeft(it.path, max(iw-4-rw-1, 1))
+	left := []seg{{plain, " "}}
+	name := it.path
+	if r.folder != "" {
+		branch := "├─ "
+		if r.last {
+			branch = "└─ "
+		}
+		left = append(left, seg{fg(fgTree), branch})
+		name = path.Base(it.path)
+	}
+	used := 1 + 2 + rw + 1
+	for _, s := range left[1:] {
+		used += width(s.text)
+	}
+	left = append(left, seg{fg(codeColor(it.code)), string(it.code)}, seg{plain, " "}, seg{nameSt, truncateLeft(name, max(iw-used, 1))})
 	ln := newLine(iw, bg)
-	ln.split([]seg{{plain, " "}, {fg(codeColor(it.code)), string(it.code)}, {plain, " "}, {nameSt, path}}, right)
+	ln.split(left, right)
 	return ln.String()
 }
 

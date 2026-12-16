@@ -1,6 +1,10 @@
 package ui
 
 import (
+	"path"
+	"slices"
+	"strings"
+
 	"github.com/bitcero/bwe/internal/git"
 )
 
@@ -47,7 +51,27 @@ func localItems(st git.Status, staged, unstaged map[string]git.FileStat) []fileI
 			items = append(items, item)
 		}
 	}
+	sortByFolder(items)
 	return items
+}
+
+func sortByFolder(items []fileItem) {
+	slices.SortStableFunc(items, func(a, b fileItem) int {
+		if a.group != b.group {
+			return int(a.group) - int(b.group)
+		}
+		if c := strings.Compare(folder(a.path), folder(b.path)); c != 0 {
+			return c
+		}
+		return strings.Compare(a.path, b.path)
+	})
+}
+
+func folder(p string) string {
+	if dir := path.Dir(p); dir != "." {
+		return dir + "/"
+	}
+	return ""
 }
 
 func (it *fileItem) count(stats map[string]git.FileStat) {
@@ -63,6 +87,7 @@ func commitItems(stats []git.FileStat) []fileItem {
 	for i, st := range stats {
 		items[i] = fileItem{group: groupCommit, path: st.Path, orig: st.Orig, code: st.Status, added: st.Added, removed: st.Removed, binary: st.Binary, counted: true}
 	}
+	sortByFolder(items)
 	return items
 }
 
@@ -118,19 +143,31 @@ func (d *detail) commitAt(i int) (git.Commit, bool) {
 	return d.history.Base[i-len(d.history.Ahead)], true
 }
 
+// fileRow is a group title, a folder header or a file; only files have an item.
 type fileRow struct {
-	label group
-	item  int
+	label  group
+	folder string
+	item   int
+	last   bool
 }
+
+func (r fileRow) header() bool { return r.item < 0 }
 
 func fileRows(d *detail) []fileRow {
 	items := d.items()
-	rows := make([]fileRow, 0, len(items)+4)
+	rows := make([]fileRow, 0, len(items)*2)
 	for i, it := range items {
-		if d.mode == modeLocal && (i == 0 || items[i-1].group != it.group) {
+		newGroup := i == 0 || items[i-1].group != it.group
+		if d.mode == modeLocal && newGroup {
 			rows = append(rows, fileRow{label: it.group, item: -1})
 		}
-		rows = append(rows, fileRow{item: i})
+		dir := folder(it.path)
+		if dir != "" && (newGroup || folder(items[i-1].path) != dir) {
+			rows = append(rows, fileRow{folder: dir, item: -1})
+		}
+		next := i + 1
+		last := next == len(items) || items[next].group != it.group || folder(items[next].path) != dir
+		rows = append(rows, fileRow{folder: dir, item: i, last: last})
 	}
 	return rows
 }
