@@ -80,13 +80,14 @@ func (m *Model) run(key string) tea.Cmd {
 		m.tree.free = false
 		m.rebuildTree()
 		only := m.tree.changed
-		return tea.Batch(m.selectionChanged(), m.remember(func(c *config.Config) { c.OnlyChanged = only }))
+		m.remember(func(c *config.Config) { c.OnlyChanged = only })
+		return m.selectionChanged()
 	case "s":
 		m.tree.byName = !m.tree.byName
 		m.tree.free = false
 		m.rebuildTree()
 		byName := m.tree.byName
-		return m.remember(func(c *config.Config) { c.SortByName = byName })
+		m.remember(func(c *config.Config) { c.SortByName = byName })
 	case "l":
 		return m.toggleMode()
 	default:
@@ -301,11 +302,13 @@ func (m *Model) pick(i int) tea.Cmd {
 	if p.kind == pickLanguage {
 		m.t = i18n.Languages[i]
 		code := m.t.Code
-		return m.remember(func(c *config.Config) { c.Language = code })
+		m.remember(func(c *config.Config) { c.Language = code })
+		return nil
 	}
 	m.editor = i
 	name := m.editors[i].Name
-	return tea.Batch(launch(m.editors[i], p.target), m.remember(func(c *config.Config) { c.Editor = name }))
+	m.remember(func(c *config.Config) { c.Editor = name })
+	return launch(m.editors[i], p.target)
 }
 
 func (m *Model) openLanguages() {

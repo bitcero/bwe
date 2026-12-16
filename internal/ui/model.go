@@ -184,15 +184,13 @@ func New(root string, t *i18n.Text, cfg config.Config, cfgErr error) Model {
 	return m
 }
 
-type configMsg struct {
-	err error
-}
-
-// remember saves the choices once one of them changes.
-func (m *Model) remember(change func(*config.Config)) tea.Cmd {
+// remember saves the choices right away, one change after the other, so a
+// later change can never be overwritten by an earlier one.
+func (m *Model) remember(change func(*config.Config)) {
 	change(&m.cfg)
-	cfg := m.cfg
-	return func() tea.Msg { return configMsg{err: cfg.Save()} }
+	if err := m.cfg.Save(); err != nil {
+		m.say(err.Error(), true)
+	}
 }
 
 func (m Model) Init() tea.Cmd {
