@@ -31,8 +31,8 @@ func (m *Model) layout() layout {
 		return l
 	}
 	inner := m.width - 2
-	l.left = clamp(inner*22/100, 28, 44)
-	l.mid = clamp(inner*28/100, 36, 56)
+	l.left = max(inner*22/100, 28)
+	l.mid = max(inner*28/100, 36)
 	l.right = inner - l.left - l.mid - 2
 	l.body = m.height - 4
 
