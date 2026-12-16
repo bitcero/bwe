@@ -72,6 +72,7 @@ The selected repo and the open diff refresh every 2 seconds, and the rest every
 | `E` | choose another editor |
 | `L` | change the language |
 | `y` | copy the branch, the file path or the commit hash, depending on the panel |
+| `p` | open the pull request of the branch in the browser (needs [gh](https://cli.github.com)) |
 | `f` | fetch the selected repo |
 | `r` | refresh everything |
 | `?` | command palette: find any of these commands by name or key and run it |
