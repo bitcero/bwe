@@ -60,58 +60,70 @@ type Text struct {
 	StateConflicted  string
 	StateUntracked   string
 
-	HelpTitle      string
 	EditorTitle    string
 	OpenWith       string
 	LanguageTitle  string
 	ChooseLanguage string
 
-	Move          string
-	Select        string
-	Open          string
-	Cancel        string
-	CloseHelp     string
-	ClearFilter   string
-	Accept        string
-	Filter        string
-	Editor        string
-	Fetch         string
-	ViewDiff      string
-	ToggleMode    string
-	Commit        string
-	ViewCommit    string
-	Scroll        string
-	HunkNav       string
-	HalfPage      string
-	Panel         string
-	GoToPanel     string
-	Refresh       string
-	Help          string
-	Quit          string
-	HelpFilter    string
-	HelpClear     string
-	HelpMove      string
-	HelpEdges     string
-	HelpPanels    string
-	HelpGoTo      string
-	HelpEnter     string
-	HelpToggle    string
-	HelpHunks     string
-	HelpHalfPage  string
-	HelpEditor    string
-	HelpPickAgain string
-	HelpLanguage  string
-	HelpCopy      string
-	HelpSearch    string
-	HelpNextMatch string
-	HelpFetch     string
-	Copy          string
-	Copied        string
-	Search        string
-	NextMatch     string
-	SearchCount   string
-	NoMatches     string
-	HelpRefresh   string
+	Move        string
+	Select      string
+	Open        string
+	Cancel      string
+	ClearFilter string
+	Accept      string
+	Filter      string
+	Editor      string
+	Fetch       string
+	ViewDiff    string
+	ToggleMode  string
+	Commit      string
+	ViewCommit  string
+	Scroll      string
+	HunkNav     string
+	HalfPage    string
+	Panel       string
+	GoToPanel   string
+	Refresh     string
+	Help        string
+	Quit        string
+	Copy        string
+	Copied      string
+	Search      string
+	NextMatch   string
+	SearchCount string
+	NoMatches   string
+	Run         string
+
+	PaletteTitle       string
+	PalettePlaceholder string
+	CmdFilter          string
+	CmdSearch          string
+	CmdNextMatch       string
+	CmdPrevMatch       string
+	CmdClear           string
+	CmdDown            string
+	CmdUp              string
+	CmdFirst           string
+	CmdLast            string
+	CmdNextPanel       string
+	CmdPrevPanel       string
+	CmdGoRepos         string
+	CmdGoFiles         string
+	CmdGoCommits       string
+	CmdGoDiff          string
+	CmdOpen            string
+	CmdToggle          string
+	CmdNextHunk        string
+	CmdPrevHunk        string
+	CmdHalfDown        string
+	CmdHalfUp          string
+	CmdEditor          string
+	CmdPickEditor      string
+	CmdCopy            string
+	CmdLanguage        string
+	CmdFetch           string
+	CmdRefresh         string
+	CmdQuit            string
 
 	Now       string
 	Units     [6]string
@@ -176,58 +188,70 @@ var english = Text{
 	StateConflicted:  "conflicted",
 	StateUntracked:   "untracked",
 
-	HelpTitle:      "Help",
 	EditorTitle:    "Editor",
 	OpenWith:       "Open with",
 	LanguageTitle:  "Language",
 	ChooseLanguage: "Interface language",
 
-	Move:          "move",
-	Select:        "select",
-	Open:          "open",
-	Cancel:        "cancel",
-	CloseHelp:     "close help",
-	ClearFilter:   "clear filter",
-	Accept:        "accept",
-	Filter:        "filter",
-	Editor:        "editor",
-	Fetch:         "fetch",
-	ViewDiff:      "view diff",
-	ToggleMode:    "local / commit",
-	Commit:        "commit",
-	ViewCommit:    "view commit files",
-	Scroll:        "scroll",
-	HunkNav:       "hunk",
-	HalfPage:      "half page",
-	Panel:         "panel",
-	GoToPanel:     "go to panel",
-	Refresh:       "refresh",
-	Help:          "help",
-	Quit:          "quit",
-	HelpFilter:    "filter repos and worktrees",
-	HelpClear:     "clear the filter",
-	HelpMove:      "move or scroll",
-	HelpEdges:     "first and last",
-	HelpPanels:    "next and previous panel",
-	HelpGoTo:      "go to a panel",
-	HelpEnter:     "open: files, diff or commit files",
-	HelpToggle:    "switch between local changes and commit",
-	HelpHunks:     "next and previous hunk of the diff",
-	HelpHalfPage:  "half a page of the diff",
-	HelpEditor:    "open in the editor",
-	HelpPickAgain: "choose another editor",
-	HelpLanguage:  "change the language",
-	HelpCopy:      "copy the branch, the file path or the commit hash",
-	HelpSearch:    "search in the diff (from the diff panel)",
-	HelpNextMatch: "next and previous match",
-	Copy:          "copy",
-	Copied:        "Copied %s",
-	Search:        "search",
-	NextMatch:     "next / previous",
-	SearchCount:   "%d of %d",
-	NoMatches:     "no matches",
-	HelpFetch:     "fetch the selected repo",
-	HelpRefresh:   "refresh everything",
+	Move:        "move",
+	Select:      "select",
+	Open:        "open",
+	Cancel:      "cancel",
+	ClearFilter: "clear filter",
+	Accept:      "accept",
+	Filter:      "filter",
+	Editor:      "editor",
+	Fetch:       "fetch",
+	ViewDiff:    "view diff",
+	ToggleMode:  "local / commit",
+	Commit:      "commit",
+	ViewCommit:  "view commit files",
+	Scroll:      "scroll",
+	HunkNav:     "hunk",
+	HalfPage:    "half page",
+	Panel:       "panel",
+	GoToPanel:   "go to panel",
+	Refresh:     "refresh",
+	Help:        "commands",
+	Quit:        "quit",
+	Copy:        "copy",
+	Copied:      "Copied %s",
+	Search:      "search",
+	NextMatch:   "next / previous",
+	SearchCount: "%d of %d",
+	NoMatches:   "no matches",
+	Run:         "run",
+
+	PaletteTitle:       "Commands",
+	PalettePlaceholder: "type to find a command",
+	CmdFilter:          "Filter repos and worktrees",
+	CmdSearch:          "Search the diff",
+	CmdNextMatch:       "Next match",
+	CmdPrevMatch:       "Previous match",
+	CmdClear:           "Clear the filter or the search",
+	CmdDown:            "Move down",
+	CmdUp:              "Move up",
+	CmdFirst:           "Go to the first item",
+	CmdLast:            "Go to the last item",
+	CmdNextPanel:       "Next panel",
+	CmdPrevPanel:       "Previous panel",
+	CmdGoRepos:         "Go to Repos",
+	CmdGoFiles:         "Go to Files",
+	CmdGoCommits:       "Go to Commits",
+	CmdGoDiff:          "Go to Diff",
+	CmdOpen:            "Open the selection",
+	CmdToggle:          "Switch between local changes and the commit",
+	CmdNextHunk:        "Next hunk",
+	CmdPrevHunk:        "Previous hunk",
+	CmdHalfDown:        "Half a page down in the diff",
+	CmdHalfUp:          "Half a page up in the diff",
+	CmdEditor:          "Open in the editor",
+	CmdPickEditor:      "Choose another editor",
+	CmdCopy:            "Copy the branch, file path or commit hash",
+	CmdLanguage:        "Change the language",
+	CmdFetch:           "Fetch the selected repo",
+	CmdRefresh:         "Refresh everything",
+	CmdQuit:            "Quit",
 
 	Now:       "now",
 	Units:     [6]string{"min", "h", "d", "w", "mo", "y"},
@@ -291,58 +315,70 @@ var spanish = Text{
 	StateConflicted:  "en conflicto",
 	StateUntracked:   "sin seguimiento",
 
-	HelpTitle:      "Ayuda",
 	EditorTitle:    "Editor",
 	OpenWith:       "Abrir con",
 	LanguageTitle:  "Idioma",
 	ChooseLanguage: "Idioma de la interfaz",
 
-	Move:          "mover",
-	Select:        "elegir",
-	Open:          "abrir",
-	Cancel:        "cancelar",
-	CloseHelp:     "cerrar ayuda",
-	ClearFilter:   "borrar filtro",
-	Accept:        "aceptar",
-	Filter:        "filtrar",
-	Editor:        "editor",
-	Fetch:         "fetch",
-	ViewDiff:      "ver diff",
-	ToggleMode:    "locales / commit",
-	Commit:        "commit",
-	ViewCommit:    "ver archivos del commit",
-	Scroll:        "desplazar",
-	HunkNav:       "bloque",
-	HalfPage:      "media página",
-	Panel:         "panel",
-	GoToPanel:     "ir a panel",
-	Refresh:       "refrescar",
-	Help:          "ayuda",
-	Quit:          "salir",
-	HelpFilter:    "filtrar repos y worktrees",
-	HelpClear:     "borrar el filtro",
-	HelpMove:      "mover o desplazar",
-	HelpEdges:     "inicio y fin",
-	HelpPanels:    "siguiente y anterior panel",
-	HelpGoTo:      "ir a un panel",
-	HelpEnter:     "abrir: archivos, diff o archivos del commit",
-	HelpToggle:    "alternar cambios locales y commit",
-	HelpHunks:     "bloque siguiente y anterior del diff",
-	HelpHalfPage:  "media página del diff",
-	HelpEditor:    "abrir en el editor",
-	HelpPickAgain: "elegir otro editor",
-	HelpLanguage:  "cambiar el idioma",
-	HelpCopy:      "copiar la rama, la ruta del archivo o el hash del commit",
-	HelpSearch:    "buscar en el diff (desde el panel del diff)",
-	HelpNextMatch: "coincidencia siguiente y anterior",
-	Copy:          "copiar",
-	Copied:        "Copiado: %s",
-	Search:        "buscar",
-	NextMatch:     "siguiente / anterior",
-	SearchCount:   "%d de %d",
-	NoMatches:     "sin coincidencias",
-	HelpFetch:     "fetch del repo seleccionado",
-	HelpRefresh:   "refrescar todo",
+	Move:        "mover",
+	Select:      "elegir",
+	Open:        "abrir",
+	Cancel:      "cancelar",
+	ClearFilter: "borrar filtro",
+	Accept:      "aceptar",
+	Filter:      "filtrar",
+	Editor:      "editor",
+	Fetch:       "fetch",
+	ViewDiff:    "ver diff",
+	ToggleMode:  "locales / commit",
+	Commit:      "commit",
+	ViewCommit:  "ver archivos del commit",
+	Scroll:      "desplazar",
+	HunkNav:     "bloque",
+	HalfPage:    "media página",
+	Panel:       "panel",
+	GoToPanel:   "ir a panel",
+	Refresh:     "refrescar",
+	Help:        "comandos",
+	Quit:        "salir",
+	Copy:        "copiar",
+	Copied:      "Copiado: %s",
+	Search:      "buscar",
+	NextMatch:   "siguiente / anterior",
+	SearchCount: "%d de %d",
+	NoMatches:   "sin coincidencias",
+	Run:         "ejecutar",
+
+	PaletteTitle:       "Comandos",
+	PalettePlaceholder: "escribe para buscar un comando",
+	CmdFilter:          "Filtrar repos y worktrees",
+	CmdSearch:          "Buscar en el diff",
+	CmdNextMatch:       "Coincidencia siguiente",
+	CmdPrevMatch:       "Coincidencia anterior",
+	CmdClear:           "Borrar el filtro o la búsqueda",
+	CmdDown:            "Bajar",
+	CmdUp:              "Subir",
+	CmdFirst:           "Ir al primer elemento",
+	CmdLast:            "Ir al último elemento",
+	CmdNextPanel:       "Panel siguiente",
+	CmdPrevPanel:       "Panel anterior",
+	CmdGoRepos:         "Ir a Repos",
+	CmdGoFiles:         "Ir a Archivos",
+	CmdGoCommits:       "Ir a Commits",
+	CmdGoDiff:          "Ir a Diff",
+	CmdOpen:            "Abrir la selección",
+	CmdToggle:          "Alternar entre cambios locales y el commit",
+	CmdNextHunk:        "Bloque siguiente",
+	CmdPrevHunk:        "Bloque anterior",
+	CmdHalfDown:        "Bajar media página en el diff",
+	CmdHalfUp:          "Subir media página en el diff",
+	CmdEditor:          "Abrir en el editor",
+	CmdPickEditor:      "Elegir otro editor",
+	CmdCopy:            "Copiar la rama, la ruta del archivo o el hash del commit",
+	CmdLanguage:        "Cambiar el idioma",
+	CmdFetch:           "Fetch del repo seleccionado",
+	CmdRefresh:         "Refrescar todo",
+	CmdQuit:            "Salir",
 
 	Now:       "ahora",
 	Units:     [6]string{"min", "h", "d", "sem", "mes", "a"},

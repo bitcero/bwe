@@ -17,22 +17,24 @@ func (m *Model) onKey(msg tea.KeyPressMsg) tea.Cmd {
 	switch {
 	case m.picker != nil:
 		return m.pickerKey(key)
-	case m.help:
-		if key == "?" || key == "esc" || key == "q" {
-			m.help = false
-		}
-		return nil
+	case m.palette != nil:
+		return m.paletteKey(msg)
 	case m.tree.editing:
 		return m.filterKey(msg)
 	case m.search.editing:
 		return m.searchKey(msg)
 	}
+	return m.run(key)
+}
 
+// run performs what a key does outside of dialogs and text inputs; the command
+// palette goes through here too.
+func (m *Model) run(key string) tea.Cmd {
 	switch key {
 	case "q":
 		return tea.Quit
 	case "?":
-		m.help = true
+		m.palette = &palette{}
 	case "tab":
 		m.focus = (m.focus + 1) % 4
 	case "shift+tab":

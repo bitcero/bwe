@@ -36,11 +36,14 @@ func (m *Model) hit(x, y int) (panel, int, bool) {
 
 func (m *Model) onClick(msg tea.MouseClickMsg) tea.Cmd {
 	ms := msg.Mouse()
-	if ms.Button != tea.MouseLeft || m.help {
+	if ms.Button != tea.MouseLeft {
 		return nil
 	}
-	if m.picker != nil {
+	switch {
+	case m.picker != nil:
 		return m.pickerClick(ms.X, ms.Y)
+	case m.palette != nil:
+		return m.paletteClick(ms.X, ms.Y)
 	}
 	p, line, ok := m.hit(ms.X, ms.Y)
 	if !ok {
@@ -156,7 +159,11 @@ func (m *Model) onWheel(msg tea.MouseWheelMsg) {
 	default:
 		return
 	}
-	if m.picker != nil || m.help {
+	if m.palette != nil {
+		m.paletteWheel(delta / wheelStep)
+		return
+	}
+	if m.picker != nil {
 		return
 	}
 	p, _, ok := m.hit(ms.X, ms.Y)

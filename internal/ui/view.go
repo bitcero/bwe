@@ -26,10 +26,12 @@ func (m Model) View() tea.View {
 	v.BackgroundColor = appBackground
 	v.ForegroundColor = appForeground
 	v.WindowTitle = "bwe"
-	if m.picker != nil || m.help {
-		return v
-	}
 	switch {
+	case m.picker != nil:
+		return v
+	case m.palette != nil:
+		x, y, _, _ := m.paletteGeometry()
+		v.Cursor = tea.NewCursor(x+4+width(m.palette.query), y+1)
 	case m.tree.editing:
 		v.Cursor = tea.NewCursor(5+width(m.tree.filter), 3)
 	case m.search.editing:
@@ -63,8 +65,8 @@ func (m *Model) render() string {
 	switch {
 	case m.picker != nil:
 		box = m.pickerBox()
-	case m.help:
-		box = m.helpBox()
+	case m.palette != nil:
+		box = m.paletteBox()
 	default:
 		return screen
 	}
@@ -138,8 +140,8 @@ func (m *Model) footer() string {
 			action = t.Select
 		}
 		hints = []hint{{"j k", t.Move}, {"enter", action}, {"esc", t.Cancel}}
-	case m.help:
-		hints = []hint{{"?", t.CloseHelp}}
+	case m.palette != nil:
+		hints = []hint{{"↑ ↓", t.Move}, {"enter", t.Run}, {"esc", t.Cancel}}
 	case m.tree.editing:
 		hints = []hint{{"esc", t.ClearFilter}, {"enter", t.Accept}, {"↑ ↓", t.Move}}
 	case m.search.editing:

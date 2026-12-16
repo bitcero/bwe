@@ -69,6 +69,9 @@ func (m *Model) fitScroll() {
 	if !l.ok {
 		return
 	}
+	if m.palette != nil {
+		m.fitPalette()
+	}
 	m.tree.offset = visible(m.tree.offset, m.tree.cursor, l.reposBody, len(m.tree.rows), m.tree.free)
 
 	d := &m.detail

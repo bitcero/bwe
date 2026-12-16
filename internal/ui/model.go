@@ -60,7 +60,7 @@ type Model struct {
 	editors []editor.Editor
 	editor  int
 	picker  *picker
-	help    bool
+	palette *palette
 	notice  notice
 
 	gens    gens
