@@ -204,12 +204,15 @@ func (m *Model) onDetail(msg detailMsg) tea.Cmd {
 	d.summary = msg.summary
 	m.summaries[msg.path] = msg.summary
 	delete(m.failures, msg.path)
-	m.rebuildTree()
 	if msg.history != nil {
 		d.history, d.historyKey = *msg.history, msg.historyKey
 	}
 	d.staged, d.unstaged, d.loaded = msg.staged, msg.unstaged, true
 	d.setLocal(localItems(d.summary.Status, d.staged, d.unstaged))
+	m.rebuildTree()
+	if m.selectedPath() != m.sel {
+		return m.selectionChanged()
+	}
 	return m.requestDiff(false)
 }
 
