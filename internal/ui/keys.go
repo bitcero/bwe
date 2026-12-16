@@ -31,10 +31,14 @@ func (m *Model) onKey(msg tea.KeyPressMsg) tea.Cmd {
 		return tea.Quit
 	case "?":
 		m.help = true
-	case "tab", "right":
+	case "tab":
 		m.focus = (m.focus + 1) % 4
-	case "shift+tab", "left":
+	case "shift+tab":
 		m.focus = (m.focus + 3) % 4
+	case "right":
+		m.focus = min(m.focus+1, panelDiff)
+	case "left":
+		m.focus = max(m.focus-1, panelRepos)
 	case "1", "2", "3", "4":
 		m.focus = panel(key[0] - '1')
 	case "/":
