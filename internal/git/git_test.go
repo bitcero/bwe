@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -240,6 +241,72 @@ func TestLoadHistorySplitsAheadCommitsFromTheBase(t *testing.T) {
 	}
 	if h.Ref != "origin/main" {
 		t.Fatalf("ref %q", h.Ref)
+	}
+}
+
+func emptyCommits(t *testing.T, dir string, n int) {
+	t.Helper()
+	script := "for i in $(seq 1 " + strconv.Itoa(n) + "); do git commit -q --allow-empty -m \"c$i\" || exit 1; done"
+	cmd := exec.Command("sh", "-c", script)
+	cmd.Dir = dir
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+}
+
+func TestHistoryLoadsAheadPagesBeforeTheBase(t *testing.T) {
+	ctx := context.Background()
+	dir := cloned(t)
+	gitIn(t, dir, "switch", "-q", "--no-track", "-c", "feature", "origin/main")
+	emptyCommits(t, dir, 150)
+
+	sum, err := LoadSummary(ctx, dir, Summary{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	h, err := LoadHistory(ctx, dir, sum)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(h.Ahead) != 100 || h.AheadDone || len(h.Base) != 0 || h.BaseDone {
+		t.Fatalf("first page: ahead %d done %v, base %d done %v", len(h.Ahead), h.AheadDone, len(h.Base), h.BaseDone)
+	}
+
+	if h, err = h.More(ctx, dir); err != nil {
+		t.Fatal(err)
+	}
+	if len(h.Ahead) != 150 || !h.AheadDone || len(h.Base) != 0 {
+		t.Fatalf("second page: ahead %d done %v, base %d", len(h.Ahead), h.AheadDone, len(h.Base))
+	}
+	if h.Ahead[0].Subject != "c150" || h.Ahead[149].Subject != "c1" {
+		t.Fatalf("ahead runs from %q to %q", h.Ahead[0].Subject, h.Ahead[149].Subject)
+	}
+
+	if h, err = h.More(ctx, dir); err != nil {
+		t.Fatal(err)
+	}
+	if len(h.Base) != 1 || !h.Complete() {
+		t.Fatalf("third page: base %d complete %v", len(h.Base), h.Complete())
+	}
+}
+
+func TestHistoryWithoutRemoteLoadsTheBaseInPages(t *testing.T) {
+	ctx := context.Background()
+	dir := newRepo(t, filepath.Join(t.TempDir(), "repo"))
+	emptyCommits(t, dir, 120)
+
+	h, err := LoadHistory(ctx, dir, Summary{Status: Status{Head: "HEAD"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(h.Base) != 100 || h.Complete() {
+		t.Fatalf("first page: base %d complete %v", len(h.Base), h.Complete())
+	}
+	if h, err = h.More(ctx, dir); err != nil {
+		t.Fatal(err)
+	}
+	if len(h.Base) != 121 || !h.Complete() {
+		t.Fatalf("second page: base %d complete %v", len(h.Base), h.Complete())
 	}
 }
 
