@@ -59,6 +59,7 @@ The selected repo and the open diff refresh every 2 seconds, and the rest every
 | `/` | filter repos and worktrees by name or branch; in the diff panel, search the diff |
 | `n` `N` | next and previous match of the search |
 | `esc` | clear the filter or the search |
+| `c` | show only the repos with changes, or all of them |
 | `j` `k` `↑` `↓` | move or scroll |
 | `g` `G` | first and last |
 | `tab` `shift+tab` `→` `←` | next and previous panel |
