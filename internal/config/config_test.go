@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -40,7 +41,8 @@ func TestLoadReportsABrokenFile(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "bwe", "config.json"), []byte("{"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Load(); err == nil {
-		t.Fatal("a broken file loaded without error")
+	_, err := Load()
+	if err == nil || !strings.Contains(err.Error(), filepath.Join(dir, "bwe", "config.json")) {
+		t.Fatalf("error %v does not name the file", err)
 	}
 }

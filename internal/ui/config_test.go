@@ -18,10 +18,7 @@ func TestChangingTheOrderSavesIt(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	m := New(t.TempDir(), i18n.Languages[0], config.Config{}, nil)
 
-	msg := m.run("s")()
-	if err := msg.(configMsg).err; err != nil {
-		t.Fatal(err)
-	}
+	m.run("s")
 	saved, err := config.Load()
 	if err != nil || !saved.SortByName {
 		t.Fatalf("saved %+v err %v", saved, err)
@@ -33,9 +30,21 @@ func TestChoosingALanguageSavesIt(t *testing.T) {
 	m := New(t.TempDir(), i18n.Languages[0], config.Config{}, nil)
 	m.openLanguages()
 
-	m.pick(1)()
+	m.pick(1)
 	saved, err := config.Load()
 	if err != nil || saved.Language != i18n.Languages[1].Code || m.t != i18n.Languages[1] {
+		t.Fatalf("saved %+v err %v", saved, err)
+	}
+}
+
+func TestQuickChangesAreAllSaved(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	m := New(t.TempDir(), i18n.Languages[0], config.Config{}, nil)
+
+	m.run("s")
+	m.run("c")
+	saved, err := config.Load()
+	if err != nil || !saved.SortByName || !saved.OnlyChanged {
 		t.Fatalf("saved %+v err %v", saved, err)
 	}
 }
