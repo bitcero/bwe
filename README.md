@@ -1,7 +1,8 @@
 # bwe
 
-Terminal UI to browse every git repo and worktree in a folder: changes, commits
-and syntax-highlighted diffs in one screen, without leaving the terminal.
+bwe (**B**itcero **W**orktrees **E**xplorer) is a terminal UI to browse every
+git repo and worktree in a folder: changes, commits and syntax-highlighted diffs
+in one screen, without leaving the terminal.
 
 bwe only reads. The one exception is `f`, which runs `git fetch` to update the
 remote references.
