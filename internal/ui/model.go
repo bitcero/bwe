@@ -3,6 +3,7 @@ package ui
 import (
 	"time"
 
+	"github.com/bitcero/bwe/internal/config"
 	"github.com/bitcero/bwe/internal/diff"
 	"github.com/bitcero/bwe/internal/editor"
 	"github.com/bitcero/bwe/internal/gh"
@@ -40,6 +41,7 @@ const (
 
 type Model struct {
 	t             *i18n.Text
+	cfg           config.Config
 	root          string
 	width, height int
 	termFocused   bool
@@ -156,9 +158,10 @@ type diffView struct {
 	wrap   wrapped
 }
 
-func New(root string, t *i18n.Text) Model {
-	return Model{
+func New(root string, t *i18n.Text, cfg config.Config, cfgErr error) Model {
+	m := Model{
 		t:           t,
+		cfg:         cfg,
 		root:        root,
 		termFocused: true,
 		summaries:   map[string]git.Summary{},
@@ -169,6 +172,27 @@ func New(root string, t *i18n.Text) Model {
 		commitFiles: lru.New[commitKey, []git.FileStat](cacheEntries),
 		commitDiffs: lru.New[diffTarget, diffData](cacheEntries),
 	}
+	m.tree.byName, m.tree.changed = cfg.SortByName, cfg.OnlyChanged
+	for i, e := range m.editors {
+		if e.Name == cfg.Editor {
+			m.editor = i
+		}
+	}
+	if cfgErr != nil {
+		m.say(cfgErr.Error(), true)
+	}
+	return m
+}
+
+type configMsg struct {
+	err error
+}
+
+// remember saves the choices once one of them changes.
+func (m *Model) remember(change func(*config.Config)) tea.Cmd {
+	change(&m.cfg)
+	cfg := m.cfg
+	return func() tea.Msg { return configMsg{err: cfg.Save()} }
 }
 
 func (m Model) Init() tea.Cmd {

@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/bitcero/bwe/internal/config"
 	"github.com/bitcero/bwe/internal/i18n"
 	"github.com/bitcero/bwe/internal/ui"
 
@@ -12,13 +13,17 @@ import (
 )
 
 func main() {
-	t := i18n.Detect()
+	cfg, cfgErr := config.Load()
+	t := i18n.ByCode(cfg.Language)
+	if t == nil {
+		t = i18n.Detect()
+	}
 	root, err := rootDir(t)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "bwe:", err)
 		os.Exit(1)
 	}
-	if _, err := tea.NewProgram(ui.New(root, t)).Run(); err != nil {
+	if _, err := tea.NewProgram(ui.New(root, t, cfg, cfgErr)).Run(); err != nil {
 		fmt.Fprintln(os.Stderr, "bwe:", err)
 		os.Exit(1)
 	}

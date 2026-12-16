@@ -6,6 +6,7 @@ import (
 )
 
 type Text struct {
+	Code           string
 	Name           string
 	TooSmall       string
 	Counts         string
@@ -143,6 +144,7 @@ type Text struct {
 }
 
 var english = Text{
+	Code:           "en",
 	Name:           "English",
 	TooSmall:       "Terminal too small: bwe needs %d×%d cells.",
 	Counts:         "%d repos · %d worktrees",
@@ -279,6 +281,7 @@ var english = Text{
 }
 
 var spanish = Text{
+	Code:           "es",
 	Name:           "Español",
 	TooSmall:       "Terminal demasiado pequeña: bwe necesita %d×%d celdas.",
 	Counts:         "%d repos · %d worktrees",
@@ -416,6 +419,16 @@ var spanish = Text{
 }
 
 var Languages = []*Text{&english, &spanish}
+
+// ByCode returns the language with that code, or nil when there is none.
+func ByCode(code string) *Text {
+	for _, t := range Languages {
+		if t.Code == code {
+			return t
+		}
+	}
+	return nil
+}
 
 // Detect follows the locale precedence of POSIX: LC_ALL, then LC_MESSAGES, then LANG.
 func Detect() *Text {

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"unicode/utf8"
 
+	"github.com/bitcero/bwe/internal/config"
 	"github.com/bitcero/bwe/internal/i18n"
 
 	tea "charm.land/bubbletea/v2"
@@ -78,11 +79,14 @@ func (m *Model) run(key string) tea.Cmd {
 		m.tree.changed = !m.tree.changed
 		m.tree.free = false
 		m.rebuildTree()
-		return m.selectionChanged()
+		only := m.tree.changed
+		return tea.Batch(m.selectionChanged(), m.remember(func(c *config.Config) { c.OnlyChanged = only }))
 	case "s":
 		m.tree.byName = !m.tree.byName
 		m.tree.free = false
 		m.rebuildTree()
+		byName := m.tree.byName
+		return m.remember(func(c *config.Config) { c.SortByName = byName })
 	case "l":
 		return m.toggleMode()
 	default:
@@ -296,10 +300,12 @@ func (m *Model) pick(i int) tea.Cmd {
 	m.picker = nil
 	if p.kind == pickLanguage {
 		m.t = i18n.Languages[i]
-		return nil
+		code := m.t.Code
+		return m.remember(func(c *config.Config) { c.Language = code })
 	}
 	m.editor = i
-	return launch(m.editors[i], p.target)
+	name := m.editors[i].Name
+	return tea.Batch(launch(m.editors[i], p.target), m.remember(func(c *config.Config) { c.Editor = name }))
 }
 
 func (m *Model) openLanguages() {
