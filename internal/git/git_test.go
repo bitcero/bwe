@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestMain(m *testing.M) {
@@ -209,6 +210,31 @@ func TestLoadSummaryComparesAgainstTheRightReference(t *testing.T) {
 			t.Fatalf("compared against %s", sum.Compare.Name)
 		}
 	})
+}
+
+func TestLoadSummaryTakesTheLatestOfCommitAndEdit(t *testing.T) {
+	ctx := context.Background()
+	dir := newRepo(t, filepath.Join(t.TempDir(), "repo"))
+
+	sum, err := LoadSummary(ctx, dir, Summary{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sum.Activity.IsZero() || time.Since(sum.Activity) > time.Minute {
+		t.Fatalf("activity of a fresh commit: %v", sum.Activity)
+	}
+
+	edited := time.Now().Add(time.Hour).Truncate(time.Second)
+	write(t, filepath.Join(dir, "README.md"), "changed\n")
+	if err := os.Chtimes(filepath.Join(dir, "README.md"), edited, edited); err != nil {
+		t.Fatal(err)
+	}
+	if sum, err = LoadSummary(ctx, dir, sum); err != nil {
+		t.Fatal(err)
+	}
+	if !sum.Activity.Equal(edited) {
+		t.Fatalf("activity %v, want the edit at %v", sum.Activity, edited)
+	}
 }
 
 func TestLoadHistorySplitsAheadCommitsFromTheBase(t *testing.T) {
