@@ -304,8 +304,11 @@ func (m *Model) pickerOptions() []string {
 }
 
 func (m *Model) editorLabel(e editor.Editor) string {
-	if e.Name == editor.FileManager {
+	switch e.Name {
+	case editor.FileManager:
 		return m.t.FileManager
+	case editor.DefaultApp:
+		return m.t.DefaultApp
 	}
 	return e.Name
 }

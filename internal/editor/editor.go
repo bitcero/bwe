@@ -8,8 +8,13 @@ import (
 	"syscall"
 )
 
-// FileManager names the system file manager, which opens folders only.
-const FileManager = "File manager"
+const (
+	// FileManager names the system file manager: it opens a folder, or shows a
+	// file selected in its folder.
+	FileManager = "File manager"
+	// DefaultApp names the application the system assigns to a file's type.
+	DefaultApp = "Default app"
+)
 
 type Editor struct {
 	Name     string
@@ -45,6 +50,7 @@ var supported = []spec{
 	},
 	{name: "nano", bins: []string{"nano"}, terminal: true, files: true, atLine: plusLine},
 	{name: FileManager, bins: []string{"xdg-open"}, files: true, folders: true, dirArg: true},
+	{name: DefaultApp, bins: []string{"xdg-open"}, files: true},
 }
 
 func Installed() []Editor {

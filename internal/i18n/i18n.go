@@ -62,6 +62,7 @@ type Text struct {
 	EditorTitle    string
 	OpenWith       string
 	FileManager    string
+	DefaultApp     string
 	LanguageTitle  string
 	ChooseLanguage string
 	ThemeTitle     string
@@ -201,6 +202,7 @@ var english = Text{
 	EditorTitle:    "Editor",
 	OpenWith:       "Open with",
 	FileManager:    "File manager",
+	DefaultApp:     "Default app",
 	LanguageTitle:  "Language",
 	ChooseLanguage: "Interface language",
 	ThemeTitle:     "Theme",
@@ -339,6 +341,7 @@ var spanish = Text{
 	EditorTitle:    "Editor",
 	OpenWith:       "Abrir con",
 	FileManager:    "Explorador de archivos",
+	DefaultApp:     "Aplicación predeterminada",
 	LanguageTitle:  "Idioma",
 	ChooseLanguage: "Idioma de la interfaz",
 	ThemeTitle:     "Tema",

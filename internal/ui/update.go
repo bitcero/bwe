@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/bitcero/bwe/internal/editor"
@@ -331,9 +332,10 @@ func (m *Model) openEditor(choose bool) tea.Cmd {
 		return nil
 	}
 	isFile := t.file != ""
+	runs := isFile && runnable(t.file)
 	var fit []editor.Editor
 	for _, e := range m.editors {
-		if e.Opens(isFile) {
+		if e.Opens(isFile) && !(runs && e.Name == editor.DefaultApp) {
 			fit = append(fit, e)
 		}
 	}
@@ -354,6 +356,17 @@ func (m *Model) openEditor(choose bool) tea.Cmd {
 	}
 	m.picker = &picker{kind: pickEditor, cursor: max(cursor, 0), target: t, editors: fit}
 	return nil
+}
+
+// runnable says whether a file could run when opened with its default
+// application: it has the execute permission, or it is a desktop launcher.
+// Such files are only offered to editors, so a repo cannot run one through bwe.
+func runnable(path string) bool {
+	if strings.HasSuffix(path, ".desktop") {
+		return true
+	}
+	info, err := os.Stat(path)
+	return err == nil && info.Mode()&0o111 != 0
 }
 
 func (m *Model) openTarget() (target, bool) {
