@@ -37,15 +37,15 @@ func (m *Model) run(key string) tea.Cmd {
 	case "?":
 		m.palette = &palette{}
 	case "tab":
-		m.focus = (m.focus + 1) % 4
+		m.focusAt((m.position(m.focus) + 1) % 4)
 	case "shift+tab":
-		m.focus = (m.focus + 3) % 4
+		m.focusAt((m.position(m.focus) + 3) % 4)
 	case "right":
-		m.focus = min(m.focus+1, panelDiff)
+		m.focusAt(min(m.position(m.focus)+1, 3))
 	case "left":
-		m.focus = max(m.focus-1, panelRepos)
+		m.focusAt(max(m.position(m.focus)-1, 0))
 	case "1", "2", "3", "4":
-		m.focus = panel(key[0] - '1')
+		m.focusAt(int(key[0] - '1'))
 	case "/":
 		if m.focus == panelDiff {
 			m.startSearch()

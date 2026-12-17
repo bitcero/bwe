@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"strconv"
 	"time"
 
 	"github.com/bitcero/bwe/internal/config"
@@ -89,6 +90,34 @@ type notice struct {
 	text  string
 	err   bool
 	until time.Time
+}
+
+// panels lists the panels in screen order: the commit view puts the commits
+// above the files, and the keys and titles follow that order.
+func (m *Model) panels() [4]panel {
+	if m.detail.inCommit() {
+		return [4]panel{panelRepos, panelCommits, panelFiles, panelDiff}
+	}
+	return [4]panel{panelRepos, panelFiles, panelCommits, panelDiff}
+}
+
+func (m *Model) position(p panel) int {
+	for i, q := range m.panels() {
+		if q == p {
+			return i
+		}
+	}
+	return 0
+}
+
+func (m *Model) focusAt(i int) {
+	m.focus = m.panels()[i]
+}
+
+// numberKey is the number key that goes to a panel, which is also the number
+// in its title.
+func (m *Model) numberKey(p panel) string {
+	return strconv.Itoa(m.position(p) + 1)
 }
 
 type pickerKind int

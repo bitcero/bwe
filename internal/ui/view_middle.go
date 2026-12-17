@@ -71,6 +71,7 @@ func (m *Model) filesPanel(l layout) []string {
 	if d.inCommit() {
 		title = fmt.Sprintf(m.t.CommitFilesTitle, d.commit.Short)
 	}
+	title = m.numberKey(panelFiles) + " " + title
 
 	if msg, st, ok := m.filesState(); ok {
 		body = append(body, padded(iw, []seg{{st, msg}}))
@@ -191,11 +192,12 @@ func fileRowLine(it fileItem, r fileRow, selected bool, iw int) string {
 }
 
 func (m *Model) commitsTitle() string {
+	title := m.numberKey(panelCommits) + " " + m.t.CommitsTitle
 	st := m.detail.summary.Status
 	if label := branchLabel(st.Branch, st.Head); label != "" {
-		return m.t.CommitsTitle + " · " + label
+		return title + " · " + label
 	}
-	return m.t.CommitsTitle
+	return title
 }
 
 func (m *Model) commitRows(l layout) []string {
