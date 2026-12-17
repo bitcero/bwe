@@ -98,6 +98,11 @@ use the first time and remembers the choice. `E` asks again.
 The interface is in English or Spanish. bwe follows the system language
 (`LC_ALL`, `LC_MESSAGES`, then `LANG`), and `L` changes it.
 
+## Theme
+
+On [Omarchy](https://omarchy.org), bwe takes its colors from the active theme
+and follows it when the theme changes. Elsewhere it uses its own dark colors.
+
 ## Preferences
 
 bwe remembers between sessions the language, the editor, the order of the repos
