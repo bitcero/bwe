@@ -8,23 +8,23 @@ import (
 	"time"
 
 	"github.com/bitcero/bwe/internal/git"
+	"github.com/bitcero/bwe/internal/theme"
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 )
 
-var (
-	appBackground = imgcolor.RGBA{R: 13, G: 16, B: 20, A: 255}
-	appForeground = imgcolor.RGBA{R: 214, G: 218, B: 224, A: 255}
-)
+func rgba(c theme.RGB) imgcolor.RGBA {
+	return imgcolor.RGBA{R: c[0], G: c[1], B: c[2], A: 255}
+}
 
 func (m Model) View() tea.View {
 	v := tea.NewView(m.render())
 	v.AltScreen = true
 	v.ReportFocus = true
 	v.MouseMode = tea.MouseModeCellMotion
-	v.BackgroundColor = appBackground
-	v.ForegroundColor = appForeground
+	v.BackgroundColor = rgba(current.bgApp)
+	v.ForegroundColor = rgba(current.fgText)
 	v.WindowTitle = "bwe"
 	switch {
 	case m.picker != nil:
@@ -40,7 +40,7 @@ func (m Model) View() tea.View {
 	default:
 		return v
 	}
-	v.Cursor.Color = appForeground
+	v.Cursor.Color = rgba(current.fgText)
 	return v
 }
 

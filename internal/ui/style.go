@@ -1,38 +1,93 @@
 package ui
 
 import (
+	"fmt"
 	"strings"
+
+	"github.com/bitcero/bwe/internal/theme"
 
 	"github.com/charmbracelet/x/ansi"
 )
 
+// color is an SGR truecolor value, "r;g;b".
 type color string
 
-const (
-	none     color = ""
-	bgApp    color = "13;16;20"
-	fgText   color = "214;218;224"
-	fgMuted  color = "139;149;165"
-	fgTree   color = "95;104;118"
-	fgLineNo color = "122;132;148"
-	amber    color = "232;176;79"
-	green    color = "127;209;139"
-	red      color = "240;138;138"
-	blue     color = "124;183;255"
-	purple   color = "199;155;242"
-	hashFg   color = "232;192;122"
-	stringFg color = "154;212;143"
-	numberFg color = "242;160;114"
-	hunkFg   color = "143;180;230"
-	markFg   color = "244;197;106"
-	border   color = "43;49;60"
-	rule     color = "29;34;43"
-	bgSelect color = "31;40;54"
-	bgAdded  color = "19;38;27"
-	bgRemove color = "43;22;25"
-	bgHunk   color = "20;27;38"
-	bgMark   color = "74;58;20"
+const none color = ""
+
+// The colors in use; apply sets them from a scheme.
+var (
+	bgApp, fgText, fgMuted, fgTree, fgLineNo                  color
+	amber, green, red, blue, purple                           color
+	hashFg, stringFg, numberFg, hunkFg, markFg                color
+	border, rule, bgSelect, bgAdded, bgRemove, bgHunk, bgMark color
 )
+
+type scheme struct {
+	bgApp, fgText, fgMuted, fgTree, fgLineNo                  theme.RGB
+	amber, green, red, blue, purple                           theme.RGB
+	hashFg, stringFg, numberFg, hunkFg, markFg                theme.RGB
+	border, rule, bgSelect, bgAdded, bgRemove, bgHunk, bgMark theme.RGB
+}
+
+var defaultScheme = scheme{
+	bgApp: theme.RGB{13, 16, 20}, fgText: theme.RGB{214, 218, 224}, fgMuted: theme.RGB{139, 149, 165},
+	fgTree: theme.RGB{95, 104, 118}, fgLineNo: theme.RGB{122, 132, 148},
+	amber: theme.RGB{232, 176, 79}, green: theme.RGB{127, 209, 139}, red: theme.RGB{240, 138, 138},
+	blue: theme.RGB{124, 183, 255}, purple: theme.RGB{199, 155, 242},
+	hashFg: theme.RGB{232, 192, 122}, stringFg: theme.RGB{154, 212, 143}, numberFg: theme.RGB{242, 160, 114},
+	hunkFg: theme.RGB{143, 180, 230}, markFg: theme.RGB{244, 197, 106},
+	border: theme.RGB{43, 49, 60}, rule: theme.RGB{29, 34, 43}, bgSelect: theme.RGB{31, 40, 54},
+	bgAdded: theme.RGB{19, 38, 27}, bgRemove: theme.RGB{43, 22, 25}, bgHunk: theme.RGB{20, 27, 38},
+	bgMark: theme.RGB{74, 58, 20},
+}
+
+// themeScheme maps an Omarchy theme onto bwe's colors. The theme has no
+// colors for the background of diff lines or matches, so they are mixed from
+// its own colors and background.
+func themeScheme(c theme.Colors) scheme {
+	d := defaultScheme
+	pick := func(key string, fallback theme.RGB) theme.RGB {
+		if v, ok := c[key]; ok {
+			return v
+		}
+		return fallback
+	}
+	p := scheme{
+		bgApp: pick("background", d.bgApp), fgText: pick("foreground", d.fgText),
+		fgMuted: pick("dark_foreground", d.fgMuted), fgTree: pick("dark_foreground", d.fgTree),
+		fgLineNo: pick("dark_foreground", d.fgLineNo),
+		amber:    pick("accent", d.amber), green: pick("green", d.green), red: pick("red", d.red),
+		blue: pick("blue", d.blue), purple: pick("magenta", d.purple),
+		hashFg: pick("yellow", d.hashFg), stringFg: pick("green", d.stringFg), numberFg: pick("orange", d.numberFg),
+		hunkFg: pick("cyan", d.hunkFg), markFg: pick("bright_foreground", d.markFg),
+		border: pick("muted", d.border), rule: pick("lighter_background", d.rule),
+		bgSelect: pick("selection", d.bgSelect), bgHunk: pick("lighter_background", d.bgHunk),
+	}
+	p.bgAdded = theme.Blend(p.green, p.bgApp, 0.15)
+	p.bgRemove = theme.Blend(p.red, p.bgApp, 0.15)
+	p.bgMark = theme.Blend(p.hashFg, p.bgApp, 0.35)
+	return p
+}
+
+func sgrColor(c theme.RGB) color {
+	return color(fmt.Sprintf("%d;%d;%d", c[0], c[1], c[2]))
+}
+
+func apply(p scheme) {
+	bgApp, fgText, fgMuted, fgTree, fgLineNo = sgrColor(p.bgApp), sgrColor(p.fgText), sgrColor(p.fgMuted), sgrColor(p.fgTree), sgrColor(p.fgLineNo)
+	amber, green, red, blue, purple = sgrColor(p.amber), sgrColor(p.green), sgrColor(p.red), sgrColor(p.blue), sgrColor(p.purple)
+	hashFg, stringFg, numberFg, hunkFg, markFg = sgrColor(p.hashFg), sgrColor(p.stringFg), sgrColor(p.numberFg), sgrColor(p.hunkFg), sgrColor(p.markFg)
+	border, rule, bgSelect = sgrColor(p.border), sgrColor(p.rule), sgrColor(p.bgSelect)
+	bgAdded, bgRemove, bgHunk, bgMark = sgrColor(p.bgAdded), sgrColor(p.bgRemove), sgrColor(p.bgHunk), sgrColor(p.bgMark)
+	muted = style{fg: fgMuted}
+	current = p
+}
+
+var current scheme
+
+func init() {
+	apply(defaultScheme)
+}
 
 type style struct {
 	fg     color
@@ -43,7 +98,7 @@ type style struct {
 
 var (
 	plain  = style{}
-	muted  = style{fg: fgMuted}
+	muted  style
 	strong = style{bold: true}
 )
 

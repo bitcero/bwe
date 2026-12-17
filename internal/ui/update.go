@@ -66,7 +66,9 @@ func (m *Model) update(msg tea.Msg) tea.Cmd {
 		if !m.termFocused {
 			return tick()
 		}
-		return tea.Batch(tick(), m.refresh(false))
+		return tea.Batch(tick(), m.refresh(false), checkTheme(m.themePath, m.themeMod))
+	case themeMsg:
+		m.onTheme(msg)
 	case settleMsg:
 		return m.onSettle(msg)
 	case reposMsg:

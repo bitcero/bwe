@@ -11,6 +11,7 @@ import (
 	"github.com/bitcero/bwe/internal/i18n"
 	"github.com/bitcero/bwe/internal/lru"
 	"github.com/bitcero/bwe/internal/syntax"
+	"github.com/bitcero/bwe/internal/theme"
 
 	tea "charm.land/bubbletea/v2"
 )
@@ -42,6 +43,8 @@ const (
 type Model struct {
 	t             *i18n.Text
 	cfg           config.Config
+	themePath     string
+	themeMod      time.Time
 	root          string
 	width, height int
 	termFocused   bool
@@ -172,6 +175,10 @@ func New(root string, t *i18n.Text, cfg config.Config, cfgErr error) Model {
 		commitFiles: lru.New[commitKey, []git.FileStat](cacheEntries),
 		commitDiffs: lru.New[diffTarget, diffData](cacheEntries),
 	}
+	m.themePath = theme.OmarchyPath()
+	if msg, ok := checkTheme(m.themePath, time.Time{})().(themeMsg); ok {
+		m.onTheme(msg)
+	}
 	m.tree.byName, m.tree.changed = cfg.SortByName, cfg.OnlyChanged
 	for i, e := range m.editors {
 		if e.Name == cfg.Editor {
@@ -182,6 +189,32 @@ func New(root string, t *i18n.Text, cfg config.Config, cfgErr error) Model {
 		m.say(cfgErr.Error(), true)
 	}
 	return m
+}
+
+type themeMsg struct {
+	colors theme.Colors
+	mod    time.Time
+}
+
+// checkTheme reads the Omarchy palette when it changed since mod; outside
+// Omarchy there is none and bwe keeps its own colors.
+func checkTheme(path string, mod time.Time) tea.Cmd {
+	return func() tea.Msg {
+		newMod, changed, ok := theme.Changed(path, mod)
+		if !ok || !changed {
+			return nil
+		}
+		colors, err := theme.Load(path)
+		if err != nil {
+			return nil
+		}
+		return themeMsg{colors: colors, mod: newMod}
+	}
+}
+
+func (m *Model) onTheme(msg themeMsg) {
+	apply(themeScheme(msg.colors))
+	m.themeMod = msg.mod
 }
 
 // remember saves the choices right away, one change after the other, so a
