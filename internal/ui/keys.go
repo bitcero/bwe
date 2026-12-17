@@ -312,9 +312,9 @@ func (m *Model) pick(i int) tea.Cmd {
 		m.remember(func(c *config.Config) { c.Language = code })
 		return nil
 	case pickTheme:
-		own := m.themeOptions()[i] == ownThemeName
-		m.useOwnTheme(own)
-		m.remember(func(c *config.Config) { c.OwnTheme = own })
+		name := m.themeOptions()[i]
+		m.useTheme(name)
+		m.remember(func(c *config.Config) { c.SetTheme(name) })
 		return nil
 	}
 	m.editor = i
@@ -336,7 +336,7 @@ func (m *Model) openLanguages() {
 func (m *Model) openThemes() {
 	cursor := 0
 	for i, name := range m.themeOptions() {
-		if (name == ownThemeName) == m.ownTheme {
+		if name == m.themeName || (m.themeName == "" && name == omarchyTheme) {
 			cursor = i
 		}
 	}

@@ -39,7 +39,7 @@ type Model struct {
 	cfg           config.Config
 	themePath     string
 	themeMod      time.Time
-	ownTheme      bool
+	themeName     string
 	root          string
 	width, height int
 	termFocused   bool
@@ -199,7 +199,7 @@ func New(root string, t *i18n.Text, cfg config.Config, cfgErr error) Model {
 		commitDiffs: lru.New[diffTarget, diffData](cacheEntries),
 	}
 	m.themePath = theme.OmarchyPath()
-	m.useOwnTheme(cfg.OwnTheme)
+	m.useTheme(cfg.ThemeName())
 	m.tree.byName, m.tree.changed = cfg.SortByName, cfg.OnlyChanged
 	for i, e := range m.editors {
 		if e.Name == cfg.Editor {
@@ -241,29 +241,52 @@ func checkTheme(path string, mod time.Time) tea.Cmd {
 }
 
 func (m *Model) onTheme(msg themeMsg) {
-	if m.ownTheme {
+	if !m.followsOmarchy() {
 		return
 	}
 	apply(themeScheme(msg.colors))
 	m.themeMod = msg.mod
 }
 
-const ownThemeName = "bwe"
+const (
+	omarchyTheme = "Omarchy"
+	ownTheme     = "bwe"
+)
+
+func (m *Model) omarchyAvailable() bool {
+	_, _, ok := theme.Changed(m.themePath, time.Time{})
+	return ok
+}
+
+// followsOmarchy says whether bwe paints with the Omarchy theme: when chosen,
+// or when nothing was chosen and bwe runs on Omarchy.
+func (m *Model) followsOmarchy() bool {
+	return m.themeName == omarchyTheme || (m.themeName == "" && m.omarchyAvailable())
+}
 
 // themeOptions lists the themes to choose from; Omarchy only when bwe runs on it.
 func (m *Model) themeOptions() []string {
-	if _, _, ok := theme.Changed(m.themePath, time.Time{}); ok {
-		return []string{"Omarchy", ownThemeName}
+	var names []string
+	if m.omarchyAvailable() {
+		names = append(names, omarchyTheme)
 	}
-	return []string{ownThemeName}
+	names = append(names, ownTheme)
+	for _, b := range theme.Builtins {
+		names = append(names, b.Name)
+	}
+	return names
 }
 
-// useOwnTheme switches between bwe's own colors and the Omarchy theme.
-func (m *Model) useOwnTheme(own bool) {
-	m.ownTheme = own
+// useTheme paints with the named theme; "" lets bwe follow Omarchy when it can.
+func (m *Model) useTheme(name string) {
+	m.themeName = name
 	m.themeMod = time.Time{}
 	apply(defaultScheme)
-	if own {
+	if b, ok := theme.FindBuiltin(name); ok {
+		apply(themeScheme(b.Colors))
+		return
+	}
+	if !m.followsOmarchy() {
 		return
 	}
 	if msg, ok := readTheme(m.themePath, m.themeMod); ok {

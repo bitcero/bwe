@@ -67,7 +67,7 @@ func (m *Model) update(msg tea.Msg) tea.Cmd {
 			return tick()
 		}
 		cmds := []tea.Cmd{tick(), m.refresh(false)}
-		if !m.ownTheme {
+		if m.followsOmarchy() {
 			cmds = append(cmds, checkTheme(m.themePath, m.themeMod))
 		}
 		return tea.Batch(cmds...)

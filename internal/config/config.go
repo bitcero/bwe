@@ -15,7 +15,22 @@ type Config struct {
 	Editor      string `json:"editor,omitempty"`
 	SortByName  bool   `json:"sort_by_name,omitempty"`
 	OnlyChanged bool   `json:"only_changed,omitempty"`
-	OwnTheme    bool   `json:"own_theme,omitempty"`
+	Theme       string `json:"theme,omitempty"`
+	// OwnTheme is how files saved before Theme existed recorded the choice of
+	// bwe's own colors; it is read, and replaced by Theme on the next save.
+	OwnTheme bool `json:"own_theme,omitempty"`
+}
+
+// ThemeName returns the chosen theme, or "" when none was chosen.
+func (c Config) ThemeName() string {
+	if c.Theme == "" && c.OwnTheme {
+		return "bwe"
+	}
+	return c.Theme
+}
+
+func (c *Config) SetTheme(name string) {
+	c.Theme, c.OwnTheme = name, false
 }
 
 func path() (string, error) {
