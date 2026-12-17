@@ -160,6 +160,7 @@ func (l *line) add(st style, text string) {
 	if room <= 0 || text == "" {
 		return
 	}
+	text = printable(text)
 	if w := width(text); w > room {
 		text = ansi.Truncate(text, room, "…")
 		l.used = l.limit
@@ -168,6 +169,26 @@ func (l *line) add(st style, text string) {
 	}
 	st.with(l.bg).sgr(&l.sb)
 	l.sb.WriteString(text)
+}
+
+// printable replaces control characters with a visible mark. Every text on
+// screen passes through here, and much of it comes from repos (commit
+// messages, file and branch names, file contents), where control characters
+// would let a repo send its own commands to the terminal.
+func printable(s string) string {
+	if strings.IndexFunc(s, isControl) < 0 {
+		return s
+	}
+	return strings.Map(func(r rune) rune {
+		if isControl(r) {
+			return '�'
+		}
+		return r
+	}, s)
+}
+
+func isControl(r rune) bool {
+	return r < 0x20 || r == 0x7f || (r >= 0x80 && r <= 0x9f)
 }
 
 func (l *line) segs(list ...seg) {
