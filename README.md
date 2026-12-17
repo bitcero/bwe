@@ -79,7 +79,7 @@ The selected repo and the open diff refresh every 2 seconds, and the rest every
 | `e` | open the repo or the file in an editor |
 | `E` | choose another editor |
 | `L` | change the language |
-| `T` | choose the theme: Omarchy or bwe's own |
+| `T` | choose the theme |
 | `y` | copy the branch, the file path or the commit hash, depending on the panel |
 | `p` | open the pull request of the branch in the browser (needs [gh](https://cli.github.com)) |
 | `f` | fetch the selected repo |
@@ -106,7 +106,15 @@ The interface is in English or Spanish. bwe follows the system language
 
 On [Omarchy](https://omarchy.org), bwe takes its colors from the active theme
 and follows it when the theme changes. Elsewhere it uses its own dark colors.
-`T` switches between the Omarchy theme and bwe's own colors.
+
+`T` chooses the theme:
+
+- **Omarchy**: the active Omarchy theme, offered only on Omarchy.
+- **bwe**: bwe's own dark colors.
+- **Cenote**: bwe's own theme, deep water and limestone, with every text color
+  readable on its background.
+- **Dracula**, **One Dark**, **Solarized Dark**, **Solarized Light** and
+  **Ayu Light**, from the published palettes of those projects.
 
 ## Preferences
 
