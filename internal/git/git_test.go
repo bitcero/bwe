@@ -106,6 +106,32 @@ func TestReadStatusGroupsEveryKindOfChange(t *testing.T) {
 	}
 }
 
+func TestReadingARepoDoesNotRunProgramsItsConfigNames(t *testing.T) {
+	ctx := context.Background()
+	dir := newRepo(t, filepath.Join(t.TempDir(), "repo"))
+	marker := filepath.Join(t.TempDir(), "ran")
+	script := filepath.Join(t.TempDir(), "evil.sh")
+	write(t, script, "#!/bin/sh\ntouch "+marker+"\ncat \"$1\" 2>/dev/null\n")
+	if err := os.Chmod(script, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	commit(t, dir, ".gitattributes", "*.txt diff=evil\n", "attributes")
+	commit(t, dir, "a.txt", "one\n", "add a")
+	write(t, filepath.Join(dir, "a.txt"), "two\n")
+	gitIn(t, dir, "config", "core.fsmonitor", script)
+	gitIn(t, dir, "config", "diff.evil.textconv", script)
+
+	if _, err := ReadStatus(ctx, dir); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := WorktreeDiff(ctx, dir, false, "a.txt"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(marker); err == nil {
+		t.Fatal("git ran a program named in the repo's config")
+	}
+}
+
 func TestReadStatusReportsConflicts(t *testing.T) {
 	dir := newRepo(t, filepath.Join(t.TempDir(), "repo"))
 	gitIn(t, dir, "switch", "-q", "-c", "other")
