@@ -1,0 +1,22 @@
+package ui
+
+import (
+	"testing"
+
+	"github.com/bitcero/bwe/internal/theme"
+)
+
+func TestThemeSchemeTakesTheThemeColorsAndKeepsTheRest(t *testing.T) {
+	accent, bg := theme.RGB{0x82, 0xfb, 0x9c}, theme.RGB{0x0b, 0x0c, 0x16}
+	s := themeScheme(theme.Colors{"accent": accent, "background": bg})
+
+	if s.amber != accent || s.bgApp != bg {
+		t.Fatalf("accent %v background %v", s.amber, s.bgApp)
+	}
+	if s.blue != defaultScheme.blue {
+		t.Fatalf("a color the theme lacks must keep bwe's own: %v", s.blue)
+	}
+	if s.bgAdded != theme.Blend(s.green, bg, 0.15) {
+		t.Fatalf("added lines background %v", s.bgAdded)
+	}
+}
