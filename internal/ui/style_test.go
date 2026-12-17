@@ -1,10 +1,20 @@
 package ui
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/bitcero/bwe/internal/theme"
 )
+
+func TestPlainTextCarriesTheThemeColors(t *testing.T) {
+	ln := newLine(5, none)
+	ln.add(plain, "text")
+	got := ln.String()
+	if !strings.Contains(got, "38;2;"+string(fgText)) || !strings.Contains(got, "48;2;"+string(bgApp)) {
+		t.Fatalf("plain text without the theme colors: %q", got)
+	}
+}
 
 func TestThemeSchemeTakesTheThemeColorsAndKeepsTheRest(t *testing.T) {
 	accent, bg := theme.RGB{0x82, 0xfb, 0x9c}, theme.RGB{0x0b, 0x0c, 0x16}
