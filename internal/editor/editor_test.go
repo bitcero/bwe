@@ -16,6 +16,14 @@ func TestNanoOpensAFileAtItsLine(t *testing.T) {
 	}
 }
 
+func TestTheDefaultAppOpensTheFileItself(t *testing.T) {
+	app := Editor{Name: DefaultApp, Files: true, bin: "xdg-open"}
+	cmd := app.Command("/repo", "/repo/logo.png", 3)
+	if !slices.Equal(cmd.Args, []string{"xdg-open", "/repo/logo.png"}) || app.Opens(false) {
+		t.Fatalf("args %v", cmd.Args)
+	}
+}
+
 func TestTheFileManagerOpensAFolder(t *testing.T) {
 	fm := Editor{Name: FileManager, Files: true, Folders: true, bin: "xdg-open", dirArg: true}
 	cmd := fm.Command("/repo", "", 0)

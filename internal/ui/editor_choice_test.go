@@ -50,6 +50,34 @@ func TestFoldersOnlyOfferEditorsThatOpenThem(t *testing.T) {
 	}
 }
 
+func TestExecutableFilesAreOnlyOfferedToEditors(t *testing.T) {
+	m := editorChoiceModel(t)
+	m.editors = append(m.editors, editor.Editor{Name: editor.DefaultApp, Files: true})
+	m.focus = panelFiles
+
+	m.openEditor(false)
+	if got := pickerNames(m); len(got) != 4 || got[3] != editor.DefaultApp {
+		t.Fatalf("plain file choices %v", got)
+	}
+
+	m.picker = nil
+	if err := os.Chmod(filepath.Join(m.sel, "a.txt"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	m.openEditor(false)
+	for _, name := range pickerNames(m) {
+		if name == editor.DefaultApp {
+			t.Fatalf("an executable file was offered to the default app: %v", pickerNames(m))
+		}
+	}
+}
+
+func TestDesktopLaunchersAreRunnable(t *testing.T) {
+	if !runnable("/nowhere/app.desktop") {
+		t.Fatal("a .desktop launcher must count as runnable")
+	}
+}
+
 func TestFilesAndFoldersRememberTheirOwnEditor(t *testing.T) {
 	m := editorChoiceModel(t)
 	m.focus = panelFiles
