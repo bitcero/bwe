@@ -15,8 +15,10 @@ var environ = sync.OnceValue(func() []string {
 	return append(os.Environ(), "GIT_OPTIONAL_LOCKS=0", "GIT_TERMINAL_PROMPT=0")
 })
 
+// command runs git with fsmonitor off: a repo's own configuration can name an
+// fsmonitor program, and git would run it on every status bwe reads.
 func command(ctx context.Context, dir string, args ...string) *exec.Cmd {
-	cmd := exec.CommandContext(ctx, "git", args...)
+	cmd := exec.CommandContext(ctx, "git", append([]string{"-c", "core.fsmonitor=false"}, args...)...)
 	cmd.Dir = dir
 	cmd.Env = environ()
 	return cmd

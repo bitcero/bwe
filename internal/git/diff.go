@@ -15,7 +15,9 @@ type FileStat struct {
 	Binary  bool
 }
 
-var diffFlags = []string{"--no-color", "--no-ext-diff"}
+// diffFlags keep diffs to git's own output: no colors, and no external diff or
+// textconv programs, which a repo's configuration could point anywhere.
+var diffFlags = []string{"--no-color", "--no-ext-diff", "--no-textconv"}
 
 func Numstat(ctx context.Context, dir string, staged bool) (map[string]FileStat, error) {
 	args := append([]string{"diff", "--numstat", "-z"}, diffFlags...)
