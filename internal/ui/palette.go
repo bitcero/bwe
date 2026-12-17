@@ -40,7 +40,6 @@ func (m *Model) commands() []command {
 		{key: "3", name: t.CmdGoCommits},
 		{key: "4", name: t.CmdGoDiff},
 		{key: "enter", name: t.CmdOpen},
-		{key: "l", name: t.CmdToggle},
 		{key: "c", name: t.CmdOnlyChanged},
 		{key: "s", name: t.CmdSort},
 		on(panelDiff, "]", t.CmdNextHunk),

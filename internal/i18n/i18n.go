@@ -42,8 +42,6 @@ type Text struct {
 	Loading          string
 	CommitNoFiles    string
 	NoLocalChanges   string
-	ChipLocal        string
-	ChipCommit       string
 	Staged           string
 	Unstaged         string
 	Conflicted       string
@@ -76,7 +74,7 @@ type Text struct {
 	Editor      string
 	Fetch       string
 	ViewDiff    string
-	ToggleMode  string
+	LeaveCommit string
 	Commit      string
 	ViewCommit  string
 	Scroll      string
@@ -113,7 +111,6 @@ type Text struct {
 	CmdGoCommits       string
 	CmdGoDiff          string
 	CmdOpen            string
-	CmdToggle          string
 	CmdOnlyChanged     string
 	OnlyChanged        string
 	CmdSort            string
@@ -180,8 +177,6 @@ var english = Text{
 	Loading:          "Loading…",
 	CommitNoFiles:    "The commit changes no files",
 	NoLocalChanges:   "No local changes",
-	ChipLocal:        "[ local · %d ]",
-	ChipCommit:       "[ commit %s ]",
 	Staged:           "Staged",
 	Unstaged:         "Unstaged",
 	Conflicted:       "Conflicted",
@@ -214,7 +209,7 @@ var english = Text{
 	Editor:      "editor",
 	Fetch:       "fetch",
 	ViewDiff:    "view diff",
-	ToggleMode:  "local / commit",
+	LeaveCommit: "back to local changes",
 	Commit:      "commit",
 	ViewCommit:  "view commit files",
 	Scroll:      "scroll",
@@ -239,7 +234,7 @@ var english = Text{
 	CmdSearch:          "Search the diff",
 	CmdNextMatch:       "Next match",
 	CmdPrevMatch:       "Previous match",
-	CmdClear:           "Clear the filter or the search",
+	CmdClear:           "Clear the search, leave the commit or clear the filter",
 	CmdDown:            "Move down",
 	CmdUp:              "Move up",
 	CmdFirst:           "Go to the first item",
@@ -251,7 +246,6 @@ var english = Text{
 	CmdGoCommits:       "Go to Commits",
 	CmdGoDiff:          "Go to Diff",
 	CmdOpen:            "Open the selection",
-	CmdToggle:          "Switch between local changes and the commit",
 	CmdOnlyChanged:     "Show only repos with changes, or all",
 	OnlyChanged:        "with changes",
 	CmdSort:            "Sort repos by activity or by name",
@@ -317,8 +311,6 @@ var spanish = Text{
 	Loading:          "Cargando…",
 	CommitNoFiles:    "El commit no cambia archivos",
 	NoLocalChanges:   "Sin cambios locales",
-	ChipLocal:        "[ locales · %d ]",
-	ChipCommit:       "[ commit %s ]",
 	Staged:           "Preparados",
 	Unstaged:         "Sin preparar",
 	Conflicted:       "En conflicto",
@@ -351,7 +343,7 @@ var spanish = Text{
 	Editor:      "editor",
 	Fetch:       "fetch",
 	ViewDiff:    "ver diff",
-	ToggleMode:  "locales / commit",
+	LeaveCommit: "volver a cambios locales",
 	Commit:      "commit",
 	ViewCommit:  "ver archivos del commit",
 	Scroll:      "desplazar",
@@ -376,7 +368,7 @@ var spanish = Text{
 	CmdSearch:          "Buscar en el diff",
 	CmdNextMatch:       "Coincidencia siguiente",
 	CmdPrevMatch:       "Coincidencia anterior",
-	CmdClear:           "Borrar el filtro o la búsqueda",
+	CmdClear:           "Borrar la búsqueda, salir del commit o borrar el filtro",
 	CmdDown:            "Bajar",
 	CmdUp:              "Subir",
 	CmdFirst:           "Ir al primer elemento",
@@ -388,7 +380,6 @@ var spanish = Text{
 	CmdGoCommits:       "Ir a Commits",
 	CmdGoDiff:          "Ir a Diff",
 	CmdOpen:            "Abrir la selección",
-	CmdToggle:          "Alternar entre cambios locales y el commit",
 	CmdOnlyChanged:     "Mostrar solo los repos con cambios, o todos",
 	OnlyChanged:        "con cambios",
 	CmdSort:            "Ordenar los repos por actividad o por nombre",

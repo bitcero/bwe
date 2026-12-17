@@ -225,7 +225,7 @@ func (m *Model) currentTarget() (diffTarget, bool) {
 		return diffTarget{}, false
 	}
 	t := diffTarget{repo: d.path, group: it.group, file: it.path, orig: it.orig}
-	if d.mode == modeCommit {
+	if d.inCommit() {
 		t.hash = d.commit.Hash
 	}
 	return t, true
@@ -300,10 +300,9 @@ func (m *Model) onCommitFiles(msg commitFilesMsg) tea.Cmd {
 
 func (m *Model) chooseCommit(c git.Commit) tea.Cmd {
 	d := &m.detail
-	if d.commit != nil && d.commit.Hash == c.Hash && d.mode == modeCommit {
+	if d.commit != nil && d.commit.Hash == c.Hash {
 		return nil
 	}
-	d.mode = modeCommit
 	d.commit = &c
 	d.commitFiles, d.commitFileList, d.commitErr = nil, list{}, nil
 	m.diff = diffView{}
@@ -311,16 +310,10 @@ func (m *Model) chooseCommit(c git.Commit) tea.Cmd {
 	return settle(settleCommit, m.gens.commit)
 }
 
-func (m *Model) toggleMode() tea.Cmd {
+func (m *Model) leaveCommit() tea.Cmd {
 	d := &m.detail
-	if d.commit == nil {
-		return nil
-	}
-	if d.mode == modeCommit {
-		d.mode = modeLocal
-	} else {
-		d.mode = modeCommit
-	}
+	d.commit, d.commitFiles, d.commitFileList, d.commitErr = nil, nil, list{}, nil
+	m.gens.commit++
 	return m.requestDiff(false)
 }
 

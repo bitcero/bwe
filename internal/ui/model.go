@@ -25,13 +25,6 @@ const (
 	panelDiff
 )
 
-type mode int
-
-const (
-	modeLocal mode = iota
-	modeCommit
-)
-
 const (
 	tickEvery    = 2 * time.Second
 	refreshAll   = 30 * time.Second
@@ -132,7 +125,6 @@ type detail struct {
 	fileList list
 
 	commits        list
-	mode           mode
 	commit         *git.Commit
 	commitFiles    []fileItem
 	commitFileList list

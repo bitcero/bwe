@@ -6,19 +6,20 @@ const (
 )
 
 type layout struct {
-	ok          bool
-	left        int
-	mid         int
-	right       int
-	body        int
-	legend      [][]seg
-	hint        [][]seg
-	reposBody   int
-	filesHeight int
-	filesBody   int
-	commitsBody int
-	diffMeta    int
-	diffBody    int
+	ok            bool
+	left          int
+	mid           int
+	right         int
+	body          int
+	legend        [][]seg
+	hint          [][]seg
+	reposBody     int
+	filesHeight   int
+	filesBody     int
+	commitsHeight int
+	commitsBody   int
+	diffMeta      int
+	diffBody      int
 }
 
 func clamp(v, lo, hi int) int {
@@ -44,17 +45,18 @@ func (m *Model) layout() layout {
 
 	d := &m.detail
 	midPanels := l.body - 3
-	chips := 0
-	if d.commit != nil {
-		chips = 1
+	if d.inCommit() {
+		l.commitsHeight = midPanels / 2
+		l.filesHeight = midPanels - l.commitsHeight
+	} else {
+		l.filesHeight = clamp(max(len(fileRows(d)), 1)+2, 3, midPanels/2)
+		l.commitsHeight = midPanels - l.filesHeight
 	}
-	content := max(len(fileRows(d)), 1) + chips
-	l.filesHeight = clamp(content+2, 3+chips, midPanels/2)
-	l.filesBody = max(l.filesHeight-2-chips, 1)
-	l.commitsBody = max(midPanels-l.filesHeight-2, 1)
+	l.filesBody = max(l.filesHeight-2, 1)
+	l.commitsBody = max(l.commitsHeight-2, 1)
 
 	l.diffMeta = 1
-	if d.mode == modeCommit && d.commit != nil {
+	if d.inCommit() {
 		l.diffMeta = 3
 	}
 	if m.search.active() {

@@ -58,6 +58,9 @@ func (m *Model) run(key string) tea.Cmd {
 			m.search = search{}
 			return nil
 		}
+		if m.detail.inCommit() {
+			return m.leaveCommit()
+		}
 		if m.tree.filter != "" {
 			return m.setFilter("")
 		}
@@ -88,8 +91,6 @@ func (m *Model) run(key string) tea.Cmd {
 		m.rebuildTree()
 		byName := m.tree.byName
 		m.remember(func(c *config.Config) { c.SortByName = byName })
-	case "l":
-		return m.toggleMode()
 	default:
 		return m.panelKey(key)
 	}
@@ -161,7 +162,7 @@ func (m *Model) commitsKey(key string) tea.Cmd {
 		}
 		return nil
 	}
-	if !moveList(&d.commits, d.commitCount(), key) || d.mode != modeCommit {
+	if !moveList(&d.commits, d.commitCount(), key) || !d.inCommit() {
 		return nil
 	}
 	if c, ok := d.commitAt(d.commits.cursor); ok {

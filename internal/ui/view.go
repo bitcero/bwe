@@ -167,8 +167,8 @@ func (m *Model) panelHints() []hint {
 	t := m.t
 	common := []hint{{"tab ← →", t.Panel}, {"1-4", t.GoToPanel}}
 	toggle := []hint{}
-	if m.detail.commit != nil {
-		toggle = []hint{{"l", t.ToggleMode}}
+	if m.detail.inCommit() {
+		toggle = []hint{{"esc", t.LeaveCommit}}
 	}
 	var hints []hint
 	switch m.focus {

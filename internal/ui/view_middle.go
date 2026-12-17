@@ -22,8 +22,13 @@ func (m *Model) middleColumn(l layout) []string {
 	name := newLine(w, none)
 	name.add(strong, " "+filepath.Base(m.sel))
 	out = append(out, name.String(), m.branchInfo(w), blank(w))
+	commits := frame(m.commitsTitle(), m.focus == panelCommits, w, l.commitsHeight, m.commitRows(l))
+	if m.detail.inCommit() {
+		out = append(out, commits...)
+		return append(out, m.filesPanel(l)...)
+	}
 	out = append(out, m.filesPanel(l)...)
-	return append(out, frame(m.commitsTitle(), m.focus == panelCommits, w, l.body-3-l.filesHeight, m.commitRows(l))...)
+	return append(out, commits...)
 }
 
 func (m *Model) branchInfo(w int) string {
@@ -62,12 +67,8 @@ func (m *Model) filesPanel(l layout) []string {
 	d := &m.detail
 	iw := l.mid - 2
 	var body []string
-	if d.commit != nil {
-		body = append(body, m.chips(iw))
-	}
-
 	title := fmt.Sprintf(m.t.FilesTitle, len(d.files))
-	if d.mode == modeCommit {
+	if d.inCommit() {
 		title = fmt.Sprintf(m.t.CommitFilesTitle, d.commit.Short)
 	}
 
@@ -95,7 +96,7 @@ func (m *Model) filesPanel(l layout) []string {
 
 func (m *Model) filesState() (string, style, bool) {
 	d := &m.detail
-	if d.mode == modeCommit {
+	if d.inCommit() {
 		switch {
 		case d.commitErr != nil:
 			return d.commitErr.Error(), fg(red), true
@@ -115,27 +116,6 @@ func (m *Model) filesState() (string, style, bool) {
 		return m.t.Loading, muted, true
 	}
 	return m.t.NoLocalChanges, muted, true
-}
-
-func (m *Model) chips(iw int) string {
-	d := &m.detail
-	off := muted
-	on := style{fg: amber, bold: true}
-	local, commit := on, off
-	if d.mode == modeCommit {
-		local, commit = off, on
-	}
-	localText, commitText := m.chipLabels()
-	ln := newLine(iw, none)
-	ln.segs(seg{plain, " "}, seg{local, localText}, seg{plain, chipGap}, seg{commit, commitText})
-	return ln.String()
-}
-
-const chipGap = "  "
-
-func (m *Model) chipLabels() (string, string) {
-	d := &m.detail
-	return fmt.Sprintf(m.t.ChipLocal, len(d.files)), fmt.Sprintf(m.t.ChipCommit, d.commit.Short)
 }
 
 func (m *Model) groupLabel(g group) seg {
@@ -255,7 +235,7 @@ func (m *Model) commitRow(c git.Commit, ahead, selected bool, iw int) string {
 		marker = seg{fg(blue), "↑"}
 	}
 	subject := plain
-	if d := m.detail; d.mode == modeCommit && d.commit != nil && d.commit.Hash == c.Hash {
+	if d := m.detail; d.inCommit() && d.commit.Hash == c.Hash {
 		subject = strong
 	}
 	ln := newLine(iw, bg)

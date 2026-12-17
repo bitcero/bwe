@@ -91,15 +91,20 @@ func commitItems(stats []git.FileStat) []fileItem {
 	return items
 }
 
+// inCommit says whether the files panel shows a commit instead of the local changes.
+func (d *detail) inCommit() bool {
+	return d.commit != nil
+}
+
 func (d *detail) items() []fileItem {
-	if d.mode == modeCommit {
+	if d.inCommit() {
 		return d.commitFiles
 	}
 	return d.files
 }
 
 func (d *detail) fileCursor() *list {
-	if d.mode == modeCommit {
+	if d.inCommit() {
 		return &d.commitFileList
 	}
 	return &d.fileList
@@ -162,7 +167,7 @@ func fileRows(d *detail) []fileRow {
 	rows := make([]fileRow, 0, len(items)*2)
 	for i, it := range items {
 		newGroup := i == 0 || items[i-1].group != it.group
-		if d.mode == modeLocal && newGroup {
+		if !d.inCommit() && newGroup {
 			rows = append(rows, fileRow{label: it.group, item: -1})
 		}
 		dir := folder(it.path)

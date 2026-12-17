@@ -20,13 +20,16 @@ func (m *Model) hit(x, y int) (panel, int, bool) {
 	case x >= 1 && x < 1+l.left:
 		return panelRepos, y - top - 1, true
 	case x >= midX && x < midX+l.mid:
-		filesTop := top + 3
-		commitsTop := filesTop + l.filesHeight
+		upper := top + 3
+		first, second, split := panelFiles, panelCommits, upper+l.filesHeight
+		if m.detail.inCommit() {
+			first, second, split = panelCommits, panelFiles, upper+l.commitsHeight
+		}
 		switch {
-		case y >= commitsTop:
-			return panelCommits, y - commitsTop - 1, true
-		case y >= filesTop:
-			return panelFiles, y - filesTop - 1, true
+		case y >= split:
+			return second, y - split - 1, true
+		case y >= upper:
+			return first, y - upper - 1, true
 		}
 	case x >= rightX && x < rightX+l.right:
 		return panelDiff, y - top - 1, true
@@ -55,7 +58,7 @@ func (m *Model) onClick(msg tea.MouseClickMsg) tea.Cmd {
 	case panelRepos:
 		return m.clickRepo(line)
 	case panelFiles:
-		return m.clickFile(line, ms.X)
+		return m.clickFile(line)
 	case panelCommits:
 		return m.clickCommit(line)
 	}
@@ -75,16 +78,10 @@ func (m *Model) clickRepo(line int) tea.Cmd {
 	return m.selectionChanged()
 }
 
-func (m *Model) clickFile(line, x int) tea.Cmd {
+func (m *Model) clickFile(line int) tea.Cmd {
 	d := &m.detail
 	if line < 0 {
 		return nil
-	}
-	if d.commit != nil {
-		if line == 0 {
-			return m.clickChip(x)
-		}
-		line--
 	}
 	rows := fileRows(d)
 	fl := d.fileCursor()
@@ -95,25 +92,6 @@ func (m *Model) clickFile(line, x int) tea.Cmd {
 	fl.cursor, fl.free = rows[i].item, false
 	m.gens.file++
 	return settle(settleFile, m.gens.file)
-}
-
-func (m *Model) clickChip(x int) tea.Cmd {
-	d := &m.detail
-	localText, commitText := m.chipLabels()
-	at := x - (2 + m.layout().left + 1) - 1
-	localEnd := width(localText)
-	commitStart := localEnd + width(chipGap)
-	want := d.mode
-	switch {
-	case at >= 0 && at < localEnd:
-		want = modeLocal
-	case at >= commitStart && at < commitStart+width(commitText):
-		want = modeCommit
-	}
-	if want == d.mode {
-		return nil
-	}
-	return m.toggleMode()
 }
 
 func (m *Model) clickCommit(line int) tea.Cmd {
