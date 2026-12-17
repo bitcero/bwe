@@ -176,7 +176,7 @@ func New(root string, t *i18n.Text, cfg config.Config, cfgErr error) Model {
 		commitDiffs: lru.New[diffTarget, diffData](cacheEntries),
 	}
 	m.themePath = theme.OmarchyPath()
-	if msg, ok := checkTheme(m.themePath, time.Time{})().(themeMsg); ok {
+	if msg, ok := readTheme(m.themePath, time.Time{}); ok {
 		m.onTheme(msg)
 	}
 	m.tree.byName, m.tree.changed = cfg.SortByName, cfg.OnlyChanged
@@ -196,19 +196,26 @@ type themeMsg struct {
 	mod    time.Time
 }
 
-// checkTheme reads the Omarchy palette when it changed since mod; outside
+// readTheme reads the Omarchy palette when it changed since mod; outside
 // Omarchy there is none and bwe keeps its own colors.
+func readTheme(path string, mod time.Time) (themeMsg, bool) {
+	newMod, changed, ok := theme.Changed(path, mod)
+	if !ok || !changed {
+		return themeMsg{}, false
+	}
+	colors, err := theme.Load(path)
+	if err != nil {
+		return themeMsg{}, false
+	}
+	return themeMsg{colors: colors, mod: newMod}, true
+}
+
 func checkTheme(path string, mod time.Time) tea.Cmd {
 	return func() tea.Msg {
-		newMod, changed, ok := theme.Changed(path, mod)
-		if !ok || !changed {
-			return nil
+		if msg, ok := readTheme(path, mod); ok {
+			return msg
 		}
-		colors, err := theme.Load(path)
-		if err != nil {
-			return nil
-		}
-		return themeMsg{colors: colors, mod: newMod}
+		return nil
 	}
 }
 
