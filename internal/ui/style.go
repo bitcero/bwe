@@ -187,7 +187,7 @@ func printable(s string) string {
 		case r == '\t':
 			return ' '
 		case isControl(r):
-			return '�'
+			return utf8.RuneError
 		}
 		return r
 	}, s)
