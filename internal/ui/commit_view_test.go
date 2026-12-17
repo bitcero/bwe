@@ -25,6 +25,25 @@ func TestCommitViewKeepsTheSameHeightsForEveryCommit(t *testing.T) {
 	}
 }
 
+func TestPanelKeysFollowTheScreenOrderInTheCommitView(t *testing.T) {
+	m := commitViewModel()
+	m.run("enter")
+
+	m.run("1")
+	m.run("right")
+	if m.focus != panelCommits {
+		t.Fatalf("right from repos went to panel %d", m.focus)
+	}
+	m.run("tab")
+	if m.focus != panelFiles {
+		t.Fatalf("tab from commits went to panel %d", m.focus)
+	}
+	m.run("2")
+	if m.focus != panelCommits || m.numberKey(panelFiles) != "3" {
+		t.Fatalf("2 went to panel %d; files is number %s", m.focus, m.numberKey(panelFiles))
+	}
+}
+
 func TestEscLeavesTheCommitBeforeClearingTheFilter(t *testing.T) {
 	m := commitViewModel()
 	m.tree.filter = "x"
