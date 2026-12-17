@@ -37,7 +37,7 @@ func TestChoosingALanguageSavesIt(t *testing.T) {
 	}
 }
 
-func TestChoosingOwnThemeUsesBweColorsAndSavesIt(t *testing.T) {
+func TestChoosingABuiltinThemeAppliesAndSavesIt(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	t.Cleanup(func() { apply(defaultScheme) })
 	m := New(t.TempDir(), i18n.Languages[0], config.Config{}, nil)
@@ -47,11 +47,33 @@ func TestChoosingOwnThemeUsesBweColorsAndSavesIt(t *testing.T) {
 	m.pick(len(options) - 1)
 
 	saved, err := config.Load()
-	if err != nil || !saved.OwnTheme || !m.ownTheme || current != defaultScheme {
-		t.Fatalf("saved %+v err %v own %v", saved, err, m.ownTheme)
+	if err != nil || saved.ThemeName() != "Ayu Light" || m.themeName != "Ayu Light" || current == defaultScheme {
+		t.Fatalf("saved %+v err %v theme %q", saved, err, m.themeName)
 	}
-	if options[len(options)-1] != ownThemeName {
+	if options[len(options)-1] != "Ayu Light" {
 		t.Fatalf("options %v", options)
+	}
+}
+
+func TestChoosingBweUsesItsOwnColors(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Cleanup(func() { apply(defaultScheme) })
+	m := New(t.TempDir(), i18n.Languages[0], config.Config{Theme: "Dracula"}, nil)
+	for i, name := range m.themeOptions() {
+		if name == ownTheme {
+			m.openThemes()
+			m.pick(i)
+		}
+	}
+	if m.themeName != ownTheme || current != defaultScheme || m.followsOmarchy() {
+		t.Fatalf("theme %q follows Omarchy %v", m.themeName, m.followsOmarchy())
+	}
+}
+
+func TestAnOldOwnThemeChoiceStillMeansBwe(t *testing.T) {
+	m := New(t.TempDir(), i18n.Languages[0], config.Config{OwnTheme: true}, nil)
+	if m.themeName != ownTheme {
+		t.Fatalf("theme %q", m.themeName)
 	}
 }
 
