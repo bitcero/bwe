@@ -26,15 +26,17 @@ func contrast(a, b RGB) float64 {
 	return (la + 0.05) / (lb + 0.05)
 }
 
-func TestCenoteTextIsReadableOnItsBackground(t *testing.T) {
-	cenote, ok := FindBuiltin("Cenote")
-	if !ok {
-		t.Fatal("Cenote is missing")
-	}
-	bg := cenote.Colors["background"]
-	for _, key := range []string{"foreground", "bright_foreground", "dark_foreground", "accent", "green", "red", "yellow", "orange", "magenta", "blue", "cyan"} {
-		if ratio := contrast(cenote.Colors[key], bg); ratio < 4.5 {
-			t.Errorf("%s has contrast %.2f on the background, below 4.5", key, ratio)
+func TestOwnThemesTextIsReadableOnTheirBackground(t *testing.T) {
+	for _, name := range []string{"Cenote", "Caliza"} {
+		own, ok := FindBuiltin(name)
+		if !ok {
+			t.Fatalf("%s is missing", name)
+		}
+		bg := own.Colors["background"]
+		for _, key := range []string{"foreground", "bright_foreground", "dark_foreground", "accent", "green", "red", "yellow", "orange", "magenta", "blue", "cyan"} {
+			if ratio := contrast(own.Colors[key], bg); ratio < 4.5 {
+				t.Errorf("%s: %s has contrast %.2f on the background, below 4.5", name, key, ratio)
+			}
 		}
 	}
 }
