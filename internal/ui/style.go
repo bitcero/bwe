@@ -3,6 +3,7 @@ package ui
 import (
 	"fmt"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/bitcero/bwe/internal/theme"
 
@@ -175,12 +176,17 @@ func (l *line) add(st style, text string) {
 // screen passes through here, and much of it comes from repos (commit
 // messages, file and branch names, file contents), where control characters
 // would let a repo send its own commands to the terminal.
+// A tab becomes a space; bytes that are not valid UTF-8 become the same mark,
+// which strings.Map gives them.
 func printable(s string) string {
-	if strings.IndexFunc(s, isControl) < 0 {
+	if utf8.ValidString(s) && strings.IndexFunc(s, isControl) < 0 {
 		return s
 	}
 	return strings.Map(func(r rune) rune {
-		if isControl(r) {
+		switch {
+		case r == '\t':
+			return ' '
+		case isControl(r):
 			return '�'
 		}
 		return r
