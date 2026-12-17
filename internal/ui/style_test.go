@@ -3,6 +3,7 @@ package ui
 import (
 	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"github.com/bitcero/bwe/internal/theme"
 )
@@ -23,7 +24,7 @@ func TestTextFromReposCannotSendTerminalCommands(t *testing.T) {
 }
 
 func TestALoneInvalidByteIsShownAsAMark(t *testing.T) {
-	if got := printable("a\x9b2Jb"); got != "a�2Jb" {
+	if got := printable("a\x9b2Jb"); got != "a"+string(utf8.RuneError)+"2Jb" {
 		t.Fatalf("printable gave %q", got)
 	}
 }
