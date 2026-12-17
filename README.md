@@ -40,6 +40,10 @@ The screen has four panels:
    reach the end of the list.
 4. **Diff**: the diff of the selected file.
 
+`enter` on a commit shows it: the commits move to the top of the middle column
+and the files of that commit appear under them. `esc` goes back to the local
+changes.
+
 In the repos panel, each repo shows:
 
 | Mark | Meaning |
@@ -62,7 +66,7 @@ The selected repo and the open diff refresh every 2 seconds, and the rest every
 | --- | --- |
 | `/` | filter repos and worktrees by name or branch; in the diff panel, search the diff |
 | `n` `N` | next and previous match of the search |
-| `esc` | clear the filter or the search |
+| `esc` | clear the search, leave the commit or clear the filter |
 | `c` | show only the repos with changes, or all of them |
 | `s` | sort the repos by activity or by name |
 | `j` `k` `↑` `↓` | move or scroll |
@@ -70,7 +74,6 @@ The selected repo and the open diff refresh every 2 seconds, and the rest every
 | `tab` `shift+tab` `→` `←` | next and previous panel |
 | `1`–`4` | go to a panel |
 | `enter` | open: files, diff or the files of a commit |
-| `l` | switch between local changes and the selected commit |
 | `]` `[` | next and previous hunk of the diff |
 | `ctrl+d` `ctrl+u` | half a page of the diff |
 | `e` | open the repo or the file in an editor |
