@@ -111,7 +111,17 @@ func (s style) with(bg color) style {
 	return s
 }
 
+// sgr writes the style with both colors always set: a cell without its own
+// color takes the theme's text and background, because not every terminal
+// applies the default colors bwe asks it to use.
 func (s style) sgr(sb *strings.Builder) {
+	fg, bg := s.fg, s.bg
+	if fg == none {
+		fg = fgText
+	}
+	if bg == none {
+		bg = bgApp
+	}
 	sb.WriteString("\x1b[0")
 	if s.bold {
 		sb.WriteString(";1")
@@ -119,14 +129,10 @@ func (s style) sgr(sb *strings.Builder) {
 	if s.italic {
 		sb.WriteString(";3")
 	}
-	if s.fg != none {
-		sb.WriteString(";38;2;")
-		sb.WriteString(string(s.fg))
-	}
-	if s.bg != none {
-		sb.WriteString(";48;2;")
-		sb.WriteString(string(s.bg))
-	}
+	sb.WriteString(";38;2;")
+	sb.WriteString(string(fg))
+	sb.WriteString(";48;2;")
+	sb.WriteString(string(bg))
 	sb.WriteByte('m')
 }
 

@@ -53,10 +53,11 @@ func (m *Model) render() string {
 	mid := m.middleColumn(l)
 	right := m.diffPanel(l)
 
+	gap := blank(1)
 	out := make([]string, 0, m.height)
 	out = append(out, m.header(), ruleLine(m.width))
 	for i := range l.body {
-		out = append(out, " "+left[i]+" "+mid[i]+" "+right[i]+" ")
+		out = append(out, gap+left[i]+gap+mid[i]+gap+right[i]+gap)
 	}
 	out = append(out, ruleLine(m.width), m.footer())
 	screen := strings.Join(out, "\n")
