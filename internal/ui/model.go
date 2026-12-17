@@ -59,11 +59,13 @@ type Model struct {
 	search search
 
 	editors []editor.Editor
-	editor  int
-	gh      string
-	picker  *picker
-	palette *palette
-	notice  notice
+	// fileEditor and folderEditor are the remembered editors for each kind.
+	fileEditor   string
+	folderEditor string
+	gh           string
+	picker       *picker
+	palette      *palette
+	notice       notice
 
 	gens    gens
 	pending pending
@@ -130,9 +132,10 @@ const (
 )
 
 type picker struct {
-	kind   pickerKind
-	cursor int
-	target target
+	kind    pickerKind
+	cursor  int
+	target  target
+	editors []editor.Editor
 }
 
 type target struct {
@@ -194,16 +197,19 @@ func New(root string, t *i18n.Text, cfg config.Config, cfgErr error) Model {
 		failures:    map[string]error{},
 		editors:     editor.Installed(),
 		gh:          gh.Find(),
-		editor:      -1,
 		commitFiles: lru.New[commitKey, []git.FileStat](cacheEntries),
 		commitDiffs: lru.New[diffTarget, diffData](cacheEntries),
 	}
 	m.themePath = theme.OmarchyPath()
 	m.useTheme(cfg.ThemeName())
 	m.tree.byName, m.tree.changed = cfg.SortByName, cfg.OnlyChanged
-	for i, e := range m.editors {
-		if e.Name == cfg.Editor {
-			m.editor = i
+	m.fileEditor, m.folderEditor = cfg.Editor, cfg.FolderEditor
+	if m.folderEditor == "" {
+		// Before folders had their own choice, the one editor served both.
+		for _, e := range m.editors {
+			if e.Name == cfg.Editor && e.Folders {
+				m.folderEditor = e.Name
+			}
 		}
 	}
 	if cfgErr != nil {

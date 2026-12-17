@@ -5,6 +5,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/bitcero/bwe/internal/config"
+	"github.com/bitcero/bwe/internal/editor"
 	"github.com/bitcero/bwe/internal/i18n"
 
 	tea "charm.land/bubbletea/v2"
@@ -296,10 +297,17 @@ func (m *Model) pickerOptions() []string {
 	case pickTheme:
 		return m.themeOptions()
 	}
-	for _, e := range m.editors {
-		names = append(names, e.Name)
+	for _, e := range m.picker.editors {
+		names = append(names, m.editorLabel(e))
 	}
 	return names
+}
+
+func (m *Model) editorLabel(e editor.Editor) string {
+	if e.Name == editor.FileManager {
+		return m.t.FileManager
+	}
+	return e.Name
 }
 
 func (m *Model) pick(i int) tea.Cmd {
@@ -317,10 +325,15 @@ func (m *Model) pick(i int) tea.Cmd {
 		m.remember(func(c *config.Config) { c.SetTheme(name) })
 		return nil
 	}
-	m.editor = i
-	name := m.editors[i].Name
-	m.remember(func(c *config.Config) { c.Editor = name })
-	return launch(m.editors[i], p.target)
+	e := p.editors[i]
+	if p.target.file != "" {
+		m.fileEditor = e.Name
+		m.remember(func(c *config.Config) { c.Editor = e.Name })
+	} else {
+		m.folderEditor = e.Name
+		m.remember(func(c *config.Config) { c.FolderEditor = e.Name })
+	}
+	return launch(e, p.target)
 }
 
 func (m *Model) openLanguages() {

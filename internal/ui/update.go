@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"time"
 
 	"github.com/bitcero/bwe/internal/editor"
@@ -321,23 +322,38 @@ func (m *Model) leaveCommit() tea.Cmd {
 	return m.requestDiff(false)
 }
 
+// openEditor opens the target with the remembered editor for its kind, files
+// or folders, and asks among the editors that can open it when there is none
+// or when choose is set.
 func (m *Model) openEditor(choose bool) tea.Cmd {
-	if len(m.editors) == 0 {
-		m.say(m.t.NoEditors, true)
-		return nil
-	}
 	t, ok := m.openTarget()
 	if !ok {
 		return nil
 	}
-	if len(m.editors) == 1 {
-		return launch(m.editors[0], t)
+	isFile := t.file != ""
+	var fit []editor.Editor
+	for _, e := range m.editors {
+		if e.Opens(isFile) {
+			fit = append(fit, e)
+		}
 	}
-	if choose || m.editor < 0 {
-		m.picker = &picker{kind: pickEditor, cursor: max(m.editor, 0), target: t}
+	switch len(fit) {
+	case 0:
+		m.say(m.t.NoEditors, true)
 		return nil
+	case 1:
+		return launch(fit[0], t)
 	}
-	return launch(m.editors[m.editor], t)
+	saved := m.folderEditor
+	if isFile {
+		saved = m.fileEditor
+	}
+	cursor := slices.IndexFunc(fit, func(e editor.Editor) bool { return e.Name == saved })
+	if cursor >= 0 && !choose {
+		return launch(fit[cursor], t)
+	}
+	m.picker = &picker{kind: pickEditor, cursor: max(cursor, 0), target: t, editors: fit}
+	return nil
 }
 
 func (m *Model) openTarget() (target, bool) {
@@ -364,15 +380,10 @@ func (m *Model) openTarget() (target, bool) {
 }
 
 func launch(e editor.Editor, t target) tea.Cmd {
-	cmd := e.Command(t.dir, t.file, t.line)
 	if e.Terminal {
-		return tea.ExecProcess(cmd, func(err error) tea.Msg { return editorMsg{err: err} })
+		return tea.ExecProcess(e.Command(t.dir, t.file, t.line), func(err error) tea.Msg { return editorMsg{err: err} })
 	}
 	return func() tea.Msg {
-		if err := cmd.Start(); err != nil {
-			return editorMsg{err: err}
-		}
-		go cmd.Wait()
-		return editorMsg{}
+		return editorMsg{err: e.Start(t.dir, t.file, t.line)}
 	}
 }

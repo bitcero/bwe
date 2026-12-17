@@ -11,11 +11,12 @@ import (
 
 // Config holds the choices bwe remembers between sessions.
 type Config struct {
-	Language    string `json:"language,omitempty"`
-	Editor      string `json:"editor,omitempty"`
-	SortByName  bool   `json:"sort_by_name,omitempty"`
-	OnlyChanged bool   `json:"only_changed,omitempty"`
-	Theme       string `json:"theme,omitempty"`
+	Language     string `json:"language,omitempty"`
+	Editor       string `json:"editor,omitempty"`
+	FolderEditor string `json:"folder_editor,omitempty"`
+	SortByName   bool   `json:"sort_by_name,omitempty"`
+	OnlyChanged  bool   `json:"only_changed,omitempty"`
+	Theme        string `json:"theme,omitempty"`
 	// OwnTheme is how files saved before Theme existed recorded the choice of
 	// bwe's own colors; it is read, and replaced by Theme on the next save.
 	OwnTheme bool `json:"own_theme,omitempty"`
