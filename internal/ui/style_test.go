@@ -7,6 +7,21 @@ import (
 	"github.com/bitcero/bwe/internal/theme"
 )
 
+func TestTextFromReposCannotSendTerminalCommands(t *testing.T) {
+	subject := "normal \x1b[31mRED\x1b[0m \x1b]8;;https://evil.example\x07click\x1b]8;;\x07 \x9b2J"
+	ln := newLine(200, none)
+	ln.add(plain, subject)
+	got := ln.String()
+	for _, bad := range []string{"\x1b[31m", "\x1b]8", "\x07", "\x9b"} {
+		if strings.Contains(got, bad) {
+			t.Fatalf("control sequence %q reached the terminal: %q", bad, got)
+		}
+	}
+	if !strings.Contains(got, "click") {
+		t.Fatalf("the visible text was lost: %q", got)
+	}
+}
+
 func TestPlainTextCarriesTheThemeColors(t *testing.T) {
 	ln := newLine(5, none)
 	ln.add(plain, "text")
