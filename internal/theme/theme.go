@@ -2,6 +2,7 @@ package theme
 
 import (
 	"bufio"
+	"math"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -63,6 +64,28 @@ func parseHex(s string) (RGB, bool) {
 		return RGB{}, false
 	}
 	return RGB{uint8(n >> 16), uint8(n >> 8), uint8(n)}, true
+}
+
+// Contrast is the WCAG contrast ratio between two colors, from 1 to 21; text
+// reads well from 4.5.
+func Contrast(a, b RGB) float64 {
+	luminance := func(c RGB) float64 {
+		var l [3]float64
+		for i, v := range c {
+			s := float64(v) / 255
+			if s <= 0.03928 {
+				l[i] = s / 12.92
+			} else {
+				l[i] = math.Pow((s+0.055)/1.055, 2.4)
+			}
+		}
+		return 0.2126*l[0] + 0.7152*l[1] + 0.0722*l[2]
+	}
+	la, lb := luminance(a), luminance(b)
+	if la < lb {
+		la, lb = lb, la
+	}
+	return (la + 0.05) / (lb + 0.05)
 }
 
 // Blend mixes a into b; amount 0 gives b and 1 gives a.

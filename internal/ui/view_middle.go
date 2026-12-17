@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/bitcero/bwe/internal/git"
+	"github.com/bitcero/bwe/internal/theme"
 )
 
 func (m *Model) middleColumn(l layout) []string {
@@ -120,16 +121,34 @@ func (m *Model) filesState() (string, style, bool) {
 }
 
 func (m *Model) groupLabel(g group) seg {
-	text, bg := m.t.Untracked, fgMuted
+	text, bg := m.t.Untracked, current.fgMuted
 	switch g {
 	case groupStaged:
-		text, bg = m.t.Staged, green
+		text, bg = m.t.Staged, current.green
 	case groupUnstaged:
-		text, bg = m.t.Unstaged, amber
+		text, bg = m.t.Unstaged, current.amber
 	case groupConflict:
-		text, bg = m.t.Conflicted, red
+		text, bg = m.t.Conflicted, current.red
 	}
-	return seg{style{fg: bgApp, bg: bg, bold: true}, " " + text + " "}
+	return seg{style{fg: sgrColor(readableOn(bg)), bg: sgrColor(bg), bold: true}, " " + text + " "}
+}
+
+// readableOn picks the text color for bg: the theme's background or text color,
+// whichever reads better, or black or white when neither reads well, as on the
+// middle tones some themes use.
+func readableOn(bg theme.RGB) theme.RGB {
+	best := current.bgApp
+	if theme.Contrast(current.fgText, bg) > theme.Contrast(best, bg) {
+		best = current.fgText
+	}
+	if theme.Contrast(best, bg) >= 4.5 {
+		return best
+	}
+	black, white := theme.RGB{0, 0, 0}, theme.RGB{255, 255, 255}
+	if theme.Contrast(black, bg) >= theme.Contrast(white, bg) {
+		return black
+	}
+	return white
 }
 
 func codeColor(c byte) color {
