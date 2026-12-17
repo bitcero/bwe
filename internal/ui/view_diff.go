@@ -14,7 +14,7 @@ func (m *Model) diffPanel(l layout) []string {
 	iw := l.right - 2
 	t := m.diff.target
 	d := &m.detail
-	title := m.t.DiffTitle
+	title := m.numberKey(panelDiff) + " " + m.t.DiffTitle
 	var body []string
 	if m.search.active() {
 		body = append(body, m.searchLine(iw))

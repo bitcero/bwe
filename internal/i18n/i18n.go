@@ -157,7 +157,7 @@ var english = Text{
 	FileMissing:   "The file does not exist in the worktree",
 	NotADirectory: "%s is not a directory",
 
-	ReposTitle:        "1 Repos",
+	ReposTitle:        "Repos",
 	FilterPlaceholder: "type to filter",
 	FilterCount:       "%d of %d",
 	FilterHint:        "The filter matches repo, worktree and branch names. The parent repo is dimmed for context.",
@@ -184,7 +184,7 @@ var english = Text{
 	CommitsTitle:     "Commits",
 	NoCommits:        "No commits",
 
-	DiffTitle:        "4 Diff",
+	DiffTitle:        "Diff",
 	Binary:           "Binary file",
 	NoContentChanges: "No content changes",
 	Hunk:             [2]string{"hunk", "hunks"},
@@ -291,7 +291,7 @@ var spanish = Text{
 	FileMissing:   "El archivo no existe en el worktree",
 	NotADirectory: "%s no es una carpeta",
 
-	ReposTitle:        "1 Repos",
+	ReposTitle:        "Repos",
 	FilterPlaceholder: "escribe para filtrar",
 	FilterCount:       "%d de %d",
 	FilterHint:        "El filtro busca en el nombre del repo, del worktree y de la rama. El repo padre se muestra atenuado para dar contexto.",
@@ -318,7 +318,7 @@ var spanish = Text{
 	CommitsTitle:     "Commits",
 	NoCommits:        "Sin commits",
 
-	DiffTitle:        "4 Diff",
+	DiffTitle:        "Diff",
 	Binary:           "Archivo binario",
 	NoContentChanges: "Sin cambios de contenido",
 	Hunk:             [2]string{"bloque", "bloques"},
