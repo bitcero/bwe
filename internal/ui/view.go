@@ -166,9 +166,9 @@ func (m *Model) footer() string {
 func (m *Model) panelHints() []hint {
 	t := m.t
 	common := []hint{{"tab ← →", t.Panel}, {"1-4", t.GoToPanel}}
-	toggle := []hint{}
+	leave := []hint{}
 	if m.detail.inCommit() {
-		toggle = []hint{{"esc", t.LeaveCommit}}
+		leave = []hint{{"esc", t.LeaveCommit}}
 	}
 	var hints []hint
 	switch m.focus {
@@ -178,9 +178,9 @@ func (m *Model) panelHints() []hint {
 			hints = append([]hint{{"esc", t.ClearFilter}}, hints...)
 		}
 	case panelFiles:
-		hints = append([]hint{{"j k", t.Move}, {"enter", t.ViewDiff}, {"e", t.Editor}, {"y", t.Copy}}, toggle...)
+		hints = append([]hint{{"j k", t.Move}, {"enter", t.ViewDiff}, {"e", t.Editor}, {"y", t.Copy}}, leave...)
 	case panelCommits:
-		hints = append([]hint{{"j k", t.Commit}, {"enter", t.ViewCommit}, {"y", t.Copy}}, toggle...)
+		hints = append([]hint{{"j k", t.Commit}, {"enter", t.ViewCommit}, {"y", t.Copy}}, leave...)
 	case panelDiff:
 		hints = []hint{{"j k", t.Scroll}, {"/", t.Search}, {"n N", t.NextMatch}, {"] [", t.HunkNav}, {"e", t.Editor}, {"y", t.Copy}}
 	}
