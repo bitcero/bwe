@@ -37,6 +37,24 @@ func TestChoosingALanguageSavesIt(t *testing.T) {
 	}
 }
 
+func TestChoosingOwnThemeUsesBweColorsAndSavesIt(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Cleanup(func() { apply(defaultScheme) })
+	m := New(t.TempDir(), i18n.Languages[0], config.Config{}, nil)
+	m.openThemes()
+	options := m.themeOptions()
+
+	m.pick(len(options) - 1)
+
+	saved, err := config.Load()
+	if err != nil || !saved.OwnTheme || !m.ownTheme || current != defaultScheme {
+		t.Fatalf("saved %+v err %v own %v", saved, err, m.ownTheme)
+	}
+	if options[len(options)-1] != ownThemeName {
+		t.Fatalf("options %v", options)
+	}
+}
+
 func TestQuickChangesAreAllSaved(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	m := New(t.TempDir(), i18n.Languages[0], config.Config{}, nil)
