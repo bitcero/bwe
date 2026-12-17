@@ -111,10 +111,11 @@ and follows it when the theme changes. Elsewhere it uses its own dark colors.
 
 - **Omarchy**: the active Omarchy theme, offered only on Omarchy.
 - **bwe**: bwe's own dark colors.
-- **Cenote**: bwe's own theme, deep water and limestone, with every text color
-  readable on its background.
-- **Dracula**, **One Dark**, **Solarized Dark**, **Solarized Light** and
-  **Ayu Light**, from the published palettes of those projects.
+- **Cenote** and **Caliza**: bwe's own themes, dark and light, deep water and
+  limestone, with every text color readable on its background.
+- **Dracula**, **One Dark**, **One Light**, **Solarized Dark**,
+  **Solarized Light** and **Ayu Light**, from the published palettes of those
+  projects.
 
 ## Preferences
 
