@@ -16,6 +16,22 @@ func TestPlainTextCarriesTheThemeColors(t *testing.T) {
 	}
 }
 
+func TestGroupLabelsAreReadableInEveryTheme(t *testing.T) {
+	t.Cleanup(func() { apply(defaultScheme) })
+	schemes := map[string]scheme{"bwe": defaultScheme}
+	for _, b := range theme.Builtins {
+		schemes[b.Name] = themeScheme(b.Colors)
+	}
+	for name, s := range schemes {
+		apply(s)
+		for _, bg := range []theme.RGB{s.fgMuted, s.green, s.amber, s.red} {
+			if ratio := theme.Contrast(readableOn(bg), bg); ratio < 4.5 {
+				t.Errorf("%s: label text has contrast %.2f on %v", name, ratio, bg)
+			}
+		}
+	}
+}
+
 func TestThemeSchemeTakesTheThemeColorsAndKeepsTheRest(t *testing.T) {
 	accent, bg := theme.RGB{0x82, 0xfb, 0x9c}, theme.RGB{0x0b, 0x0c, 0x16}
 	s := themeScheme(theme.Colors{"accent": accent, "background": bg})
