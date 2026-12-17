@@ -93,9 +93,17 @@ drag while holding `shift`.
 
 ## Editors
 
-`e` opens the selected repo, or the selected file at its first changed line, in a
-supported editor: Neovim or Zed. When both are installed, bwe asks which one to
-use the first time and remembers the choice. `E` asks again.
+`e` opens the selected repo, or the selected file at its first changed line, with
+one of these, when installed:
+
+- **Neovim** and **Zed**: files and folders.
+- **nano**: files only.
+- **File manager**: the system's default file manager, through `xdg-open`. It
+  opens a folder, and shows a file selected in its folder when the file manager
+  offers the standard `org.freedesktop.FileManager1` service.
+
+bwe offers only the ones that can open what is selected, asks the first time,
+and remembers one choice for files and another for folders. `E` asks again.
 
 ## Language
 
