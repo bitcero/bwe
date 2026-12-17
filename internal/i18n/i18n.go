@@ -63,6 +63,8 @@ type Text struct {
 	OpenWith       string
 	LanguageTitle  string
 	ChooseLanguage string
+	ThemeTitle     string
+	ChooseTheme    string
 
 	Move        string
 	Select      string
@@ -128,6 +130,7 @@ type Text struct {
 	CmdPickEditor      string
 	CmdCopy            string
 	CmdLanguage        string
+	CmdTheme           string
 	CmdFetch           string
 	CmdRefresh         string
 	CmdQuit            string
@@ -198,6 +201,8 @@ var english = Text{
 	OpenWith:       "Open with",
 	LanguageTitle:  "Language",
 	ChooseLanguage: "Interface language",
+	ThemeTitle:     "Theme",
+	ChooseTheme:    "Colors of the interface",
 
 	Move:        "move",
 	Select:      "select",
@@ -263,6 +268,7 @@ var english = Text{
 	CmdPickEditor:      "Choose another editor",
 	CmdCopy:            "Copy the branch, file path or commit hash",
 	CmdLanguage:        "Change the language",
+	CmdTheme:           "Choose the theme: Omarchy or bwe",
 	CmdFetch:           "Fetch the selected repo",
 	CmdRefresh:         "Refresh everything",
 	CmdQuit:            "Quit",
@@ -332,6 +338,8 @@ var spanish = Text{
 	OpenWith:       "Abrir con",
 	LanguageTitle:  "Idioma",
 	ChooseLanguage: "Idioma de la interfaz",
+	ThemeTitle:     "Tema",
+	ChooseTheme:    "Colores de la interfaz",
 
 	Move:        "mover",
 	Select:      "elegir",
@@ -397,6 +405,7 @@ var spanish = Text{
 	CmdPickEditor:      "Elegir otro editor",
 	CmdCopy:            "Copiar la rama, la ruta del archivo o el hash del commit",
 	CmdLanguage:        "Cambiar el idioma",
+	CmdTheme:           "Elegir el tema: Omarchy o bwe",
 	CmdFetch:           "Fetch del repo seleccionado",
 	CmdRefresh:         "Refrescar todo",
 	CmdQuit:            "Salir",

@@ -2,8 +2,11 @@ package ui
 
 func (m *Model) pickerBox() []string {
 	title, prompt := m.t.EditorTitle, m.t.OpenWith
-	if m.picker.kind == pickLanguage {
+	switch m.picker.kind {
+	case pickLanguage:
 		title, prompt = m.t.LanguageTitle, m.t.ChooseLanguage
+	case pickTheme:
+		title, prompt = m.t.ThemeTitle, m.t.ChooseTheme
 	}
 	w := 30
 	body := []string{padded(w, []seg{{muted, prompt}}), blank(w)}

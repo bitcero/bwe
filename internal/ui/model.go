@@ -39,6 +39,7 @@ type Model struct {
 	cfg           config.Config
 	themePath     string
 	themeMod      time.Time
+	ownTheme      bool
 	root          string
 	width, height int
 	termFocused   bool
@@ -125,6 +126,7 @@ type pickerKind int
 const (
 	pickEditor pickerKind = iota
 	pickLanguage
+	pickTheme
 )
 
 type picker struct {
@@ -197,9 +199,7 @@ func New(root string, t *i18n.Text, cfg config.Config, cfgErr error) Model {
 		commitDiffs: lru.New[diffTarget, diffData](cacheEntries),
 	}
 	m.themePath = theme.OmarchyPath()
-	if msg, ok := readTheme(m.themePath, time.Time{}); ok {
-		m.onTheme(msg)
-	}
+	m.useOwnTheme(cfg.OwnTheme)
 	m.tree.byName, m.tree.changed = cfg.SortByName, cfg.OnlyChanged
 	for i, e := range m.editors {
 		if e.Name == cfg.Editor {
@@ -241,8 +241,34 @@ func checkTheme(path string, mod time.Time) tea.Cmd {
 }
 
 func (m *Model) onTheme(msg themeMsg) {
+	if m.ownTheme {
+		return
+	}
 	apply(themeScheme(msg.colors))
 	m.themeMod = msg.mod
+}
+
+const ownThemeName = "bwe"
+
+// themeOptions lists the themes to choose from; Omarchy only when bwe runs on it.
+func (m *Model) themeOptions() []string {
+	if _, _, ok := theme.Changed(m.themePath, time.Time{}); ok {
+		return []string{"Omarchy", ownThemeName}
+	}
+	return []string{ownThemeName}
+}
+
+// useOwnTheme switches between bwe's own colors and the Omarchy theme.
+func (m *Model) useOwnTheme(own bool) {
+	m.ownTheme = own
+	m.themeMod = time.Time{}
+	apply(defaultScheme)
+	if own {
+		return
+	}
+	if msg, ok := readTheme(m.themePath, m.themeMod); ok {
+		m.onTheme(msg)
+	}
 }
 
 // remember saves the choices right away, one change after the other, so a

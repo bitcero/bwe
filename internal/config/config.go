@@ -15,6 +15,7 @@ type Config struct {
 	Editor      string `json:"editor,omitempty"`
 	SortByName  bool   `json:"sort_by_name,omitempty"`
 	OnlyChanged bool   `json:"only_changed,omitempty"`
+	OwnTheme    bool   `json:"own_theme,omitempty"`
 }
 
 func path() (string, error) {

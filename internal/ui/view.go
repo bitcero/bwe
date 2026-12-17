@@ -136,7 +136,7 @@ func (m *Model) footer() string {
 	switch {
 	case m.picker != nil:
 		action := t.Open
-		if m.picker.kind == pickLanguage {
+		if m.picker.kind != pickEditor {
 			action = t.Select
 		}
 		hints = []hint{{"j k", t.Move}, {"enter", action}, {"esc", t.Cancel}}

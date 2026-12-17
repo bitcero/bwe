@@ -74,6 +74,8 @@ func (m *Model) run(key string) tea.Cmd {
 		return m.openEditor(true)
 	case "L":
 		m.openLanguages()
+	case "T":
+		m.openThemes()
 	case "y":
 		return m.copySelection()
 	case "p":
@@ -285,11 +287,14 @@ func (m *Model) pickerKey(key string) tea.Cmd {
 
 func (m *Model) pickerOptions() []string {
 	var names []string
-	if m.picker.kind == pickLanguage {
+	switch m.picker.kind {
+	case pickLanguage:
 		for _, t := range i18n.Languages {
 			names = append(names, t.Name)
 		}
 		return names
+	case pickTheme:
+		return m.themeOptions()
 	}
 	for _, e := range m.editors {
 		names = append(names, e.Name)
@@ -300,10 +305,16 @@ func (m *Model) pickerOptions() []string {
 func (m *Model) pick(i int) tea.Cmd {
 	p := m.picker
 	m.picker = nil
-	if p.kind == pickLanguage {
+	switch p.kind {
+	case pickLanguage:
 		m.t = i18n.Languages[i]
 		code := m.t.Code
 		m.remember(func(c *config.Config) { c.Language = code })
+		return nil
+	case pickTheme:
+		own := m.themeOptions()[i] == ownThemeName
+		m.useOwnTheme(own)
+		m.remember(func(c *config.Config) { c.OwnTheme = own })
 		return nil
 	}
 	m.editor = i
@@ -320,6 +331,16 @@ func (m *Model) openLanguages() {
 		}
 	}
 	m.picker = &picker{kind: pickLanguage, cursor: cursor}
+}
+
+func (m *Model) openThemes() {
+	cursor := 0
+	for i, name := range m.themeOptions() {
+		if (name == ownThemeName) == m.ownTheme {
+			cursor = i
+		}
+	}
+	m.picker = &picker{kind: pickTheme, cursor: cursor}
 }
 
 func (m *Model) copySelection() tea.Cmd {
