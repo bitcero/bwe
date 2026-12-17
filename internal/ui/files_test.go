@@ -55,7 +55,7 @@ func TestFileRowsGroupFilesByFolder(t *testing.T) {
 }
 
 func TestCommitFilesGroupByFolderWithoutGroupTitles(t *testing.T) {
-	d := &detail{mode: modeCommit, commitFiles: commitItems([]git.FileStat{
+	d := &detail{commit: &git.Commit{}, commitFiles: commitItems([]git.FileStat{
 		{Path: "src/b.go", Status: 'M'},
 		{Path: "README.md", Status: 'M'},
 		{Path: "src/a.go", Status: 'A'},
