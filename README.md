@@ -101,6 +101,10 @@ one of these, when installed:
 - **File manager**: the system's default file manager, through `xdg-open`. It
   opens a folder, and shows a file selected in its folder when the file manager
   offers the standard `org.freedesktop.FileManager1` service.
+- **Default app**: the application the system assigns to the file's type, such
+  as an image viewer for an image, through `xdg-open`. Files only, and never for
+  a file that could run when opened: one with the execute permission or a
+  `.desktop` launcher.
 
 bwe offers only the ones that can open what is selected, asks the first time,
 and remembers one choice for files and another for folders. `E` asks again.
