@@ -122,3 +122,7 @@ and follows it when the theme changes. Elsewhere it uses its own dark colors.
 bwe remembers between sessions the language, the editor, the theme, the order of
 the repos and the view of repos with changes. They live in `~/.config/bwe/config.json` (or
 under `$XDG_CONFIG_HOME`). A saved language wins over the system language.
+
+## License
+
+[MIT](LICENSE)
