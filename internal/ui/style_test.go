@@ -22,6 +22,18 @@ func TestTextFromReposCannotSendTerminalCommands(t *testing.T) {
 	}
 }
 
+func TestALoneInvalidByteIsShownAsAMark(t *testing.T) {
+	if got := printable("a\x9b2Jb"); got != "a�2Jb" {
+		t.Fatalf("printable gave %q", got)
+	}
+}
+
+func TestATabIsShownAsASpace(t *testing.T) {
+	if got := printable("@@ -1 +1 @@ func\tmain"); got != "@@ -1 +1 @@ func main" {
+		t.Fatalf("printable gave %q", got)
+	}
+}
+
 func TestPlainTextCarriesTheThemeColors(t *testing.T) {
 	ln := newLine(5, none)
 	ln.add(plain, "text")
