@@ -79,6 +79,7 @@ The selected repo and the open diff refresh every 2 seconds, and the rest every
 | `e` | open the repo or the file in an editor |
 | `E` | choose another editor |
 | `L` | change the language |
+| `T` | choose the theme: Omarchy or bwe's own |
 | `y` | copy the branch, the file path or the commit hash, depending on the panel |
 | `p` | open the pull request of the branch in the browser (needs [gh](https://cli.github.com)) |
 | `f` | fetch the selected repo |
@@ -105,9 +106,10 @@ The interface is in English or Spanish. bwe follows the system language
 
 On [Omarchy](https://omarchy.org), bwe takes its colors from the active theme
 and follows it when the theme changes. Elsewhere it uses its own dark colors.
+`T` switches between the Omarchy theme and bwe's own colors.
 
 ## Preferences
 
-bwe remembers between sessions the language, the editor, the order of the repos
-and the view of repos with changes. They live in `~/.config/bwe/config.json` (or
+bwe remembers between sessions the language, the editor, the theme, the order of
+the repos and the view of repos with changes. They live in `~/.config/bwe/config.json` (or
 under `$XDG_CONFIG_HOME`). A saved language wins over the system language.
