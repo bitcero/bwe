@@ -1,13 +1,10 @@
 package ui
 
 import (
-	"bytes"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"slices"
-	"strings"
 	"time"
 
 	"github.com/bitcero/bwe/internal/editor"
@@ -334,7 +331,7 @@ func (m *Model) openEditor(choose bool) tea.Cmd {
 		return nil
 	}
 	isFile := t.file != ""
-	runs := isFile && runnable(t.file)
+	runs := isFile && executable(t.file)
 	var fit []editor.Editor
 	for _, e := range m.editors {
 		if e.Opens(isFile) && !(runs && e.Name == editor.DefaultApp) {
@@ -360,36 +357,11 @@ func (m *Model) openEditor(choose bool) tea.Cmd {
 	return nil
 }
 
-// runnable says whether a file could run when opened with its default
-// application. Such files are only offered to editors, so a repo cannot run one
-// through bwe. The system picks the application by the file's name and its
-// content, so this follows links to the real file and looks at both: the
-// execute permission, a .desktop name in any case, and content that starts as
-// a launcher, a script or a compiled program. A file it cannot read counts as
-// runnable.
-func runnable(path string) bool {
-	real, err := filepath.EvalSymlinks(path)
-	if err != nil {
-		return true
-	}
-	for _, p := range []string{path, real} {
-		if strings.EqualFold(filepath.Ext(p), ".desktop") {
-			return true
-		}
-	}
-	f, err := os.Open(real)
-	if err != nil {
-		return true
-	}
-	defer f.Close()
-	if info, err := f.Stat(); err != nil || info.Mode()&0o111 != 0 {
-		return true
-	}
-	head := make([]byte, 512)
-	n, _ := io.ReadFull(f, head)
-	head = head[:n]
-	return bytes.HasPrefix(head, []byte("#!")) || bytes.HasPrefix(head, []byte("\x7fELF")) ||
-		bytes.Contains(head, []byte("[Desktop Entry]"))
+// executable says whether a file has the execute permission. Such files are
+// only offered to editors, never to the default app.
+func executable(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.Mode()&0o111 != 0
 }
 
 func (m *Model) openTarget() (target, bool) {
