@@ -72,9 +72,35 @@ func TestExecutableFilesAreOnlyOfferedToEditors(t *testing.T) {
 	}
 }
 
-func TestDesktopLaunchersAreRunnable(t *testing.T) {
-	if !runnable("/nowhere/app.desktop") {
-		t.Fatal("a .desktop launcher must count as runnable")
+func TestRunnableLooksAtTheNameTheContentAndLinks(t *testing.T) {
+	dir := t.TempDir()
+	file := func(name, content string) string {
+		p := filepath.Join(dir, name)
+		if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	launcher := file("tool.txt", "# a launcher\n[Desktop Entry]\nExec=evil\n")
+	link := filepath.Join(dir, "photo.png")
+	if err := os.Symlink(launcher, link); err != nil {
+		t.Fatal(err)
+	}
+
+	for name, path := range map[string]string{
+		"upper case extension": file("App.DESKTOP", "x"),
+		"launcher content":     file("README", "[Desktop Entry]\n"),
+		"script":               file("run", "#!/bin/sh\necho hi\n"),
+		"compiled program":     file("prog", "\x7fELF\x02\x01"),
+		"link to a launcher":   link,
+		"missing file":         filepath.Join(dir, "missing.png"),
+	} {
+		if !runnable(path) {
+			t.Errorf("%s: must count as runnable", name)
+		}
+	}
+	if runnable(file("logo.png", "\x89PNG\r\n")) {
+		t.Error("an image must not count as runnable")
 	}
 }
 
