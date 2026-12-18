@@ -103,8 +103,9 @@ one of these, when installed:
   offers the standard `org.freedesktop.FileManager1` service.
 - **Default app**: the application the system assigns to the file's type, such
   as an image viewer for an image, through `xdg-open`. Files only, and never for
-  a file that could run when opened: one with the execute permission or a
-  `.desktop` launcher.
+  a file that could run when opened: one with the execute permission, a
+  `.desktop` launcher, or one whose content starts as a launcher, a script or a
+  compiled program, also behind a link.
 
 bwe offers only the ones that can open what is selected, asks the first time,
 and remembers one choice for files and another for folders. `E` asks again.
