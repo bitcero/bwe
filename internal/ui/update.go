@@ -331,10 +331,10 @@ func (m *Model) openEditor(choose bool) tea.Cmd {
 		return nil
 	}
 	isFile := t.file != ""
-	runs := isFile && executable(t.file)
+	isExecutable := isFile && executable(t.file)
 	var fit []editor.Editor
 	for _, e := range m.editors {
-		if e.Opens(isFile) && !(runs && e.Name == editor.DefaultApp) {
+		if e.Opens(isFile) && !(isExecutable && e.Name == editor.DefaultApp) {
 			fit = append(fit, e)
 		}
 	}
